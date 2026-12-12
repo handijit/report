@@ -1,0 +1,86 @@
+/*
+ * @handijitcom/report: the report view's layout. Every colour, space and type size is a token of
+ * @handijitcom/ui (--hd-*); codes, progress, alerts and the table are ui's and app-kit's
+ * components. Import once, after @handijitcom/ui's and @handijitcom/app-kit's stylesheets.
+ */
+
+/* ---------------------------------------------------------------- Filter bar */
+
+.hd-report-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hd-space-2);
+  align-items: center;
+  min-width: 0;
+}
+
+.hd-report-filters__search {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.hd-report-filters__text {
+  flex: 0 1 12rem;
+}
+
+.hd-report-filters__range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hd-space-2);
+  align-items: center;
+}
+
+/* ---------------------------------------------------------------- Table */
+
+.hd-report {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.hd-report__muted {
+  color: var(--hd-text-3);
+}
+
+.hd-report__negative {
+  color: var(--hd-danger-fg);
+}
+
+.hd-report__totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hd-space-4);
+  align-items: baseline;
+}
+
+.hd-report__totals-label {
+  color: var(--hd-text-2);
+  font-size: var(--hd-type-small-size);
+  font-weight: var(--hd-font-weight-semibold);
+}
+
+/* ---------------------------------------------------------------- Progress */
+
+.hd-report__progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hd-space-2);
+  align-items: center;
+}
+
+.hd-report__progress-bar {
+  flex: 1 1 8rem;
+  min-width: 0;
+}
+
+/* ---------------------------------------------------------------- Column chooser */
+
+.hd-report__chooser {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hd-space-2);
+  padding: var(--hd-space-3);
+  max-height: 60vh;
+  overflow-y: auto;
+}

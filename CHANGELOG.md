@@ -1,0 +1,49 @@
+# Changelog
+
+All notable changes to this package are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package follows
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [1.0.0] - 2026-12-12
+
+First release under the `@handijitcom` scope: previously `@handijit/report` 0.1.1, unpublished.
+With the archive's refusal names read from `details.reason`, the archive build and this one
+answer 35,140 random calls alike (pages through the cursor, totals, whole readings, consolidated
+readings, dashboard tiles, plans, cells, totals, filter words, presets, file names, definition
+checks, and CSV and Excel bytes), and 40 random SQLite scenarios (814 saved-filter and
+scheduled-export operations) alike. [The README's migration
+table](./README.md#migrating-from-handijitreport) lists every rename.
+
+### Changed
+
+- **Renamed** to `@handijitcom/report`; the peers are `@handijitcom/*` (data 2.1, date, decimal,
+  tr 1.1, tr-codes, recurrence, app-kit 1.0, ui 3.20, doc-template 1.0, document-theme 1.2), and
+  the entries import each other by the new name.
+- **Refusals** follow ORTAK §10: `ReportError` (data's `ServiceError`) with code `INVALID`,
+  `NOT_FOUND`, `CONFLICT`, `WRONG_STATUS` (a cancelled job), `FORBIDDEN` or `BLOCKED` (a total past
+  what is stored exactly, or a file that cannot be written), and the refusal's
+  name in `details.reason` (`ReportRefusal`, `REPORT_REFUSAL_CODES`).
+- **The printout** is a `@handijitcom/doc-template` template (`reportTemplate`, `report.table`,
+  A4 landscape) in `@handijitcom/document-theme`'s look only (D29, D30): the package's own print
+  CSS and 10 mm margins are gone; `renderReportDocument` takes the theme's `stylesheet`, an
+  installed copy's `source` and `pageNumbers`; the totals row prints once, after the last row.
+- **The view** on `@handijitcom/ui` 3: a slow job's bar is ui's `Progress`, a code cell ui's
+  `CodeText`; the stylesheet keeps layout on ui's tokens.
+- **Day arithmetic and time zones** from `@handijitcom/date`; Turkish order from `@handijitcom/tr`'s
+  `compareTr`.
+- **One schema step**; `report_scheduled_export.folder` is required.
+
+### Removed
+
+- The scheduled export's mail: `recipients`, `INVALID_EMAIL` and `DESTINATION_REQUIRED` (service
+  doc Ek A, "dönemsel e-posta raporu"; ORTAK §13: sending is an add-on's). `FOLDER_REQUIRED`
+  replaces the last.
+- `program-tools verify contract`, `vendor/` tarballs and the unexported `renderReportHtml`
+  (the interim printout before doc-template).
+
+### Fixed
+
+- The README's quick start keyed a stock balance by its product, so a product in two warehouses
+  repeated a row key and paging could skip a row; it is keyed by the balance now.
