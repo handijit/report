@@ -304,6 +304,10 @@ await schedules.runDue({
 runDashboardTiles(db, TILES, { granted: actor.granted, values: { today } });
 ```
 
+For an engine's migration chain, `REPORT_MODULE` (same entry) declares the module as
+`@handijitcom/engine-kit`'s `defineEngineModule` takes it: `report`, layer `infrastructure`, its
+tables and steps, nothing before it but `data` and `enginekit`.
+
 ## Definitions
 
 | Part                                              | What it holds                                                                                                                                                                                                                                        |

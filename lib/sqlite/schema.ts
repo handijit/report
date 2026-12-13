@@ -6,6 +6,8 @@ import {
 } from "@handijitcom/data/sqlite";
 import type { SqlConnection, Transaction } from "@handijitcom/data/sqlite";
 
+import { REPORT_TABLES } from "./tables";
+
 /**
  * The package's tables in one step (ORTAK §2, `report_` prefix; declared in `REPORT_TABLES`).
  *
@@ -81,7 +83,22 @@ const migrateReportSchema = (
 const reportSchemaVersion = (db: SqlConnection): number =>
   moduleSchemaVersion(db, "report");
 
+/**
+ * The module as an engine's migration chain takes it (`@handijitcom/engine-kit`'s
+ * `defineEngineModule`, ORTAK §8): every engine declares it from here, so its name, layer, tables
+ * and steps never drift between engines. It references no other module's tables (`after` is
+ * empty).
+ */
+const REPORT_MODULE = Object.freeze({
+  name: "report",
+  layer: "infrastructure",
+  tables: Object.freeze(Object.values(REPORT_TABLES)),
+  steps: REPORT_SCHEMA_STEPS,
+  after: Object.freeze([]),
+} as const);
+
 export {
+  REPORT_MODULE,
   migrateReportSchema,
   REPORT_SCHEMA_V1_SQL,
   REPORT_SCHEMA_VERSION,

@@ -50,6 +50,7 @@ const SURFACE = {
     "visibleTiles",
   ],
   sqlite: [
+    "REPORT_MODULE",
     "REPORT_SCHEMA_V1_SQL",
     "REPORT_SCHEMA_VERSION",
     "REPORT_TABLES",

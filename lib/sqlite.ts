@@ -47,6 +47,7 @@ export type {
   ScheduledRun,
 } from "./sqlite/scheduled-exports";
 export {
+  REPORT_MODULE,
   REPORT_SCHEMA_V1_SQL,
   REPORT_SCHEMA_VERSION,
   migrateReportSchema,
