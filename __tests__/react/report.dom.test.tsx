@@ -499,6 +499,27 @@ describe("ReportFilterBar", () => {
     </AppKitProvider>
   );
 
+  test("every filter and the grouping stand under a visible label (audit R1)", async () => {
+    render(
+      <main>
+        <Bar onChange={vi.fn()} onGroupingChange={vi.fn()} />
+      </main>
+    );
+    const labels = [...document.querySelectorAll(".hd-report-filters label")];
+    const filters = (DEMO.filters ?? []).map((filter) => filter.label);
+    expect(
+      labels.map((label) => label.textContent?.replace("*", "").trim())
+    ).toEqual(expect.arrayContaining(filters));
+    // Each label names a control of the bar.
+    for (const label of labels) {
+      const target = document.getElementById(
+        (label as HTMLLabelElement).htmlFor
+      );
+      expect(target).not.toBeNull();
+    }
+    expect(await violationsInBothThemes()).toEqual([]);
+  });
+
   test("a search applies a moment after typing stops; Escape empties it", () => {
     vi.useFakeTimers();
     const onChange = vi.fn();

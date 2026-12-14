@@ -14,9 +14,10 @@ import type {
   ReportDefinition,
   ReportFilter,
 } from "@handijitcom/report";
-import { DateField, DateRange, Input, Select } from "@handijitcom/ui";
+import { DateField, DateRange, Field, Input, Select } from "@handijitcom/ui";
+import type { FieldChildProps } from "@handijitcom/ui";
 import { useEffect, useEffectEvent, useState } from "react";
-import type { KeyboardEvent, ReactElement } from "react";
+import type { KeyboardEvent, ReactElement, ReactNode } from "react";
 import { Search } from "react-bootstrap-icons";
 
 import { useReportTexts } from "./texts";
@@ -46,13 +47,39 @@ const ALL = "__all";
 /** How long the search waits after the last key before it applies. */
 const SEARCH_DELAY = 250;
 
+/** A filter under its visible label (ui's `Field`): the label names the control it wraps. */
+const Labelled = ({
+  label,
+  isRequired = false,
+  isWide = false,
+  children,
+}: {
+  label: string;
+  isRequired?: boolean;
+  /** Takes the room left (a search, a period). */
+  isWide?: boolean;
+  children: (control: FieldChildProps) => ReactNode;
+}): ReactElement => (
+  <Field
+    label={label}
+    isRequired={isRequired}
+    className={
+      isWide
+        ? "hd-report-filters__field hd-report-filters__wide"
+        : "hd-report-filters__field"
+    }
+  >
+    {children}
+  </Field>
+);
+
 /** A search box: applies a moment after typing stops, Escape empties it. */
 const SearchField = ({
-  label,
+  control,
   value,
   onCommit,
 }: {
-  label: string;
+  control: FieldChildProps;
   value: string;
   onCommit: (value: string) => void;
 }): ReactElement => {
@@ -76,10 +103,8 @@ const SearchField = ({
   return (
     <Input
       size="sm"
-      className="hd-report-filters__search"
+      {...control}
       prefix={<Search aria-hidden />}
-      placeholder={label}
-      aria-label={label}
       value={draft}
       onChange={(event) => {
         setDraft(event.target.value);
@@ -96,20 +121,18 @@ const SearchField = ({
 
 /** A text box that applies on Enter or when it loses the focus (a lot number, a code). */
 const CommitField = ({
-  label,
+  control,
   value,
   type = "text",
   min,
   max,
-  isRequired,
   onCommit,
 }: {
-  label: string;
+  control: FieldChildProps;
   value: string;
   type?: "text" | "number";
   min?: number;
   max?: number;
-  isRequired: boolean;
   onCommit: (value: string) => void;
 }): ReactElement => {
   const [draft, setDraft] = useState(value);
@@ -124,13 +147,10 @@ const CommitField = ({
   return (
     <Input
       size="sm"
-      className="hd-report-filters__text"
       type={type}
       min={min}
       max={max}
-      placeholder={label}
-      aria-label={label}
-      aria-required={isRequired}
+      {...control}
       value={draft}
       onChange={(event) => {
         setDraft(event.target.value);
@@ -187,33 +207,45 @@ const ReportFilterBar = ({
       (choice) => choice.value === values[filter.key]
     );
     return (
-      <Select<string>
+      <Labelled
         key={filter.key}
-        size="sm"
-        placeholder={texts.view.choose}
         label={filter.label}
-        required={filter.required === true}
-        value={
-          index === -1 ? (filter.required === true ? null : ALL) : String(index)
-        }
-        options={[
-          ...(filter.required === true
-            ? []
-            : [{ value: ALL, label: texts.view.all }]),
-          ...choices.map((choice, at) => ({
-            value: String(at),
-            label: choice.label,
-          })),
-        ]}
-        onChange={(picked) => {
-          set(
-            filter.key,
-            picked === ALL
-              ? null
-              : (choices[Number(picked)] as ReportChoice).value
-          );
-        }}
-      />
+        isRequired={filter.required === true}
+      >
+        {(control) => (
+          <Select<string>
+            id={control.id}
+            size="sm"
+            placeholder={texts.view.choose}
+            label={filter.label}
+            required={filter.required === true}
+            value={
+              index === -1
+                ? filter.required === true
+                  ? null
+                  : ALL
+                : String(index)
+            }
+            options={[
+              ...(filter.required === true
+                ? []
+                : [{ value: ALL, label: texts.view.all }]),
+              ...choices.map((choice, at) => ({
+                value: String(at),
+                label: choice.label,
+              })),
+            ]}
+            onChange={(picked) => {
+              set(
+                filter.key,
+                picked === ALL
+                  ? null
+                  : (choices[Number(picked)] as ReportChoice).value
+              );
+            }}
+          />
+        )}
+      </Labelled>
     );
   };
 
@@ -222,117 +254,84 @@ const ReportFilterBar = ({
     const period = typeof value === "object" && value !== null ? value : null;
     const ranges = filter.quickRanges ?? DEFAULT_QUICK_RANGES;
     return (
-      <div key={filter.key} className="hd-report-filters__range">
-        <Select<QuickRange>
-          size="sm"
-          placeholder={texts.view.choose}
-          label={filter.label}
-          value={rangeOf(filter, value, today)}
-          options={ranges.map((range) => ({
-            value: range,
-            label: texts.quickRanges[range],
-          }))}
-          onChange={(range) => {
-            if (range === "custom") return;
-            const dates = quickRangeDates(range, today);
-            set(filter.key, dates.from === null ? null : dates);
-          }}
-        />
-        <DateRange
-          size="sm"
-          startLabel={`${filter.label}: ${texts.view.from}`}
-          endLabel={`${filter.label}: ${texts.view.to}`}
-          value={{ start: period?.from ?? "", end: period?.to ?? "" }}
-          onChange={({ start, end }) => {
-            set(
-              filter.key,
-              start === "" && end === ""
-                ? null
-                : {
-                    from: start === "" ? null : start,
-                    to: end === "" ? null : end,
-                  }
-            );
-          }}
-        />
-      </div>
+      <Labelled key={filter.key} label={filter.label} isWide>
+        {(control) => (
+          <div className="hd-report-filters__range">
+            <Select<QuickRange>
+              id={control.id}
+              size="sm"
+              placeholder={texts.view.choose}
+              label={filter.label}
+              value={rangeOf(filter, value, today)}
+              options={ranges.map((range) => ({
+                value: range,
+                label: texts.quickRanges[range],
+              }))}
+              onChange={(range) => {
+                if (range === "custom") return;
+                const dates = quickRangeDates(range, today);
+                set(filter.key, dates.from === null ? null : dates);
+              }}
+            />
+            <DateRange
+              size="sm"
+              startLabel={`${filter.label}: ${texts.view.from}`}
+              endLabel={`${filter.label}: ${texts.view.to}`}
+              value={{ start: period?.from ?? "", end: period?.to ?? "" }}
+              onChange={({ start, end }) => {
+                set(
+                  filter.key,
+                  start === "" && end === ""
+                    ? null
+                    : {
+                        from: start === "" ? null : start,
+                        to: end === "" ? null : end,
+                      }
+                );
+              }}
+            />
+          </div>
+        )}
+      </Labelled>
     );
   };
 
   const numberField = (filter: NumberFilter): ReactElement => {
     const value = values[filter.key];
     return (
-      <CommitField
+      <Labelled
         key={filter.key}
         label={filter.label}
-        type="number"
-        min={filter.min}
-        max={filter.max}
         isRequired={filter.required === true}
-        value={typeof value === "number" ? String(value) : ""}
-        onCommit={(text) => {
-          const number = Number(text);
-          set(
-            filter.key,
-            text === "" || !Number.isSafeInteger(number) ? null : number
-          );
-        }}
-      />
-    );
-  };
-
-  const field = (filter: ReportFilter): ReactElement => {
-    const value = values[filter.key];
-    switch (filter.type) {
-      case "search":
-        return (
-          <SearchField
-            key={filter.key}
-            label={filter.label}
-            value={typeof value === "string" ? value : ""}
-            onCommit={(text) => {
-              set(filter.key, text === "" ? null : text);
-            }}
-          />
-        );
-      case "text":
-        return (
+      >
+        {(control) => (
           <CommitField
-            key={filter.key}
-            label={filter.label}
-            isRequired={filter.required === true}
-            value={typeof value === "string" ? value : ""}
+            control={control}
+            type="number"
+            min={filter.min}
+            max={filter.max}
+            value={typeof value === "number" ? String(value) : ""}
             onCommit={(text) => {
-              set(filter.key, text === "" ? null : text);
-            }}
-          />
-        );
-      case "choice":
-        return choiceField(filter);
-      case "dateRange":
-        return rangeField(filter);
-      case "date":
-        return (
-          <DateField
-            key={filter.key}
-            size="sm"
-            aria-label={filter.label}
-            title={filter.label}
-            value={typeof value === "string" ? value : ""}
-            onChange={(event) => {
+              const number = Number(text);
               set(
                 filter.key,
-                event.target.value === "" ? null : event.target.value
+                text === "" || !Number.isSafeInteger(number) ? null : number
               );
             }}
           />
-        );
-      case "number":
-        return numberField(filter);
-      default:
-        return (
+        )}
+      </Labelled>
+    );
+  };
+
+  /** A yes-or-no list: every value, yes or no. */
+  const yesNoField = (filter: ReportFilter): ReactElement => {
+    const value = values[filter.key];
+    return (
+      <Labelled key={filter.key} label={filter.label}>
+        {(control) => (
           <Select<string>
-            key={filter.key}
+            id={control.id}
             size="sm"
             placeholder={texts.view.choose}
             label={filter.label}
@@ -346,7 +345,72 @@ const ReportFilterBar = ({
               set(filter.key, picked === ALL ? null : picked === "yes");
             }}
           />
+        )}
+      </Labelled>
+    );
+  };
+
+  const field = (filter: ReportFilter): ReactElement => {
+    const value = values[filter.key];
+    switch (filter.type) {
+      case "search":
+        return (
+          <Labelled key={filter.key} label={filter.label} isWide>
+            {(control) => (
+              <SearchField
+                control={control}
+                value={typeof value === "string" ? value : ""}
+                onCommit={(text) => {
+                  set(filter.key, text === "" ? null : text);
+                }}
+              />
+            )}
+          </Labelled>
         );
+      case "text":
+        return (
+          <Labelled
+            key={filter.key}
+            label={filter.label}
+            isRequired={filter.required === true}
+          >
+            {(control) => (
+              <CommitField
+                control={control}
+                value={typeof value === "string" ? value : ""}
+                onCommit={(text) => {
+                  set(filter.key, text === "" ? null : text);
+                }}
+              />
+            )}
+          </Labelled>
+        );
+      case "choice":
+        return choiceField(filter);
+      case "dateRange":
+        return rangeField(filter);
+      case "date":
+        return (
+          <Labelled key={filter.key} label={filter.label}>
+            {(control) => (
+              <DateField
+                {...control}
+                size="sm"
+                value={typeof value === "string" ? value : ""}
+                onChange={(event) => {
+                  set(
+                    filter.key,
+                    event.target.value === "" ? null : event.target.value
+                  );
+                }}
+              />
+            )}
+          </Labelled>
+        );
+      case "number":
+        return numberField(filter);
+      default:
+        return yesNoField(filter);
     }
   };
 
@@ -357,22 +421,27 @@ const ReportFilterBar = ({
         .filter((filter) => isGranted(filter.restricted, granted))
         .map(field)}
       {onGroupingChange !== undefined && groupings.length > 0 && (
-        <Select<string>
-          size="sm"
-          placeholder={texts.view.choose}
-          label={texts.view.grouping}
-          value={grouping ?? ALL}
-          options={[
-            { value: ALL, label: texts.view.ungrouped },
-            ...groupings.map((item) => ({
-              value: item.key,
-              label: item.label,
-            })),
-          ]}
-          onChange={(picked) => {
-            onGroupingChange(picked === ALL ? null : picked);
-          }}
-        />
+        <Labelled label={texts.view.grouping}>
+          {(control) => (
+            <Select<string>
+              id={control.id}
+              size="sm"
+              placeholder={texts.view.choose}
+              label={texts.view.grouping}
+              value={grouping ?? ALL}
+              options={[
+                { value: ALL, label: texts.view.ungrouped },
+                ...groupings.map((item) => ({
+                  value: item.key,
+                  label: item.label,
+                })),
+              ]}
+              onChange={(picked) => {
+                onGroupingChange(picked === ALL ? null : picked);
+              }}
+            />
+          )}
+        </Labelled>
       )}
     </div>
   );

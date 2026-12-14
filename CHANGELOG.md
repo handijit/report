@@ -6,6 +6,14 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-14
+
+### Fixed
+
+- `ReportFilterBar`: every filter and the grouping stand under a visible label (ui's `Field`),
+  which names its control; a list showed only its value ("Tümü", "Satır satır") and a search or
+  a text box only its placeholder (audit R1). The bar lines its filters up under their labels.
+
 ## [1.1.1] - 2026-12-14
 
 ### Fixed

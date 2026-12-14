@@ -9,18 +9,19 @@
 .hd-report-filters {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--hd-space-2);
-  align-items: center;
+  gap: var(--hd-space-2) var(--hd-space-3);
+  align-items: flex-start;
   min-width: 0;
 }
 
-.hd-report-filters__search {
-  flex: 1 1 14rem;
-  min-width: 0;
-}
-
-.hd-report-filters__text {
+/* Each filter under its label; a search or a period takes the room left. */
+.hd-report-filters__field {
   flex: 0 1 12rem;
+  min-width: 0;
+}
+
+.hd-report-filters__wide {
+  flex: 1 1 14rem;
 }
 
 .hd-report-filters__range {
