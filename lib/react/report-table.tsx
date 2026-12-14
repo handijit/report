@@ -57,7 +57,12 @@ type ReportTableProps = {
 
 const DEFAULT_FORMAT = createFormat();
 
-/** A column's grid track on screen, from its kind. */
+/**
+ * A column's grid track on screen, from its kind: the narrowest it starts at, and a share of the
+ * room the columns leave. Every track flexes, so free room is shared instead of piling up in one
+ * column while a fixed one cuts its header (A03); app-kit's `VirtualTable` raises each minimum to
+ * what the header and the cells need, and scrolls the columns that still do not fit.
+ */
 const trackOf = (column: ReportColumn): string => {
   switch (column.kind) {
     case "money":
@@ -69,15 +74,15 @@ const trackOf = (column: ReportColumn): string => {
     case "ppm":
     case "integer":
     case "scaled":
-      return "96px";
+      return "minmax(96px, 1fr)";
     case "date":
-      return "104px";
+      return "minmax(104px, 1fr)";
     case "instant":
-      return "140px";
+      return "minmax(140px, 1fr)";
     case "code":
       return "minmax(104px, 1fr)";
     case "boolean":
-      return "80px";
+      return "minmax(80px, 1fr)";
     default:
       return (column.width ?? 0) >= 24
         ? "minmax(180px, 3fr)"

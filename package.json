@@ -1,6 +1,6 @@
 {
   "name": "@handijitcom/report",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Reports for Han Dijit desktop programs: definitions over an engine's SQL, a node:sqlite runner with keyset paging and totals that never mix currencies or units, jobs with cancel, saved filters, scheduled exports to a folder, consolidated reports, dashboard tiles, Excel/CSV, an A4 doc-template printout and a React view.",
   "author": "Ahmet ilhan <ahmetilhan.dev@gmail.com>",
   "license": "MIT",
@@ -140,7 +140,7 @@
     "handijit"
   ],
   "peerDependencies": {
-    "@handijitcom/app-kit": "^1.0.0",
+    "@handijitcom/app-kit": "^1.4.0",
     "@handijitcom/data": "^2.1.0",
     "@handijitcom/date": "^1.0.0",
     "@handijitcom/decimal": "^1.0.0",
@@ -149,7 +149,7 @@
     "@handijitcom/recurrence": "^1.0.0",
     "@handijitcom/tr": "^1.1.0",
     "@handijitcom/tr-codes": "^1.0.0",
-    "@handijitcom/ui": "^3.20.0",
+    "@handijitcom/ui": "^3.23.0",
     "react": "^19.0.0",
     "react-bootstrap-icons": ">=1.11.0"
   },
@@ -172,7 +172,7 @@
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
-    "@handijitcom/app-kit": "^1.0.0",
+    "@handijitcom/app-kit": "^1.4.0",
     "@handijitcom/barcode": "^1.1.0",
     "@handijitcom/config": "^1.0.1",
     "@handijitcom/data": "^2.1.0",
@@ -185,7 +185,7 @@
     "@handijitcom/recurrence": "^1.0.0",
     "@handijitcom/tr": "^1.1.0",
     "@handijitcom/tr-codes": "^1.0.0",
-    "@handijitcom/ui": "^3.20.0",
+    "@handijitcom/ui": "^3.23.0",
     "@rollup/plugin-typescript": "^12.4.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",

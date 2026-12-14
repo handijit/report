@@ -6,6 +6,16 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-14
+
+### Fixed
+
+- `ReportTable`: every column's track flexes (`minmax(<narrowest>, 1fr)`), so the room the columns
+  leave is shared. Numbers, dates and yes/no had fixed tracks: a long header ("Bekleyen (gün
+  sonu)") was cut while the free room piled up beside the one flexible column. With app-kit's
+  `VirtualTable` raising each track to its header and cells, nothing is cut while room is left
+  (audit A03). Peers: `@handijitcom/app-kit` ^1.4.0, `@handijitcom/ui` ^3.23.0.
+
 ## [1.1.0] - 2026-12-13
 
 ### Added
