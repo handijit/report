@@ -6,6 +6,14 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.3] - 2026-12-14
+
+### Fixed
+
+- `ReportFilterBar` fills the page's toolbar (`flex: 1`): as a toolbar item it took only its
+  content's width, so at 1920px its filters wrapped onto lines of their own beside free room and a
+  search or a period did not take the room left.
+
 ## [1.1.2] - 2026-12-14
 
 ### Fixed

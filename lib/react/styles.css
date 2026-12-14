@@ -8,13 +8,13 @@
 
 .hd-report-filters {
   display: flex;
+  flex: 1;
   flex-wrap: wrap;
   gap: var(--hd-space-2) var(--hd-space-3);
   align-items: flex-start;
   min-width: 0;
 }
 
-/* Each filter under its label; a search or a period takes the room left. */
 .hd-report-filters__field {
   flex: 0 1 12rem;
   min-width: 0;
