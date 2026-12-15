@@ -128,7 +128,7 @@ describe("ReportView", () => {
     );
     expect(await screen.findByText("Parti girin")).toBeTruthy();
     expect(fetchPage).not.toHaveBeenCalled();
-    const input = screen.getByRole("textbox", { name: "Parti" });
+    const input = screen.getByRole("textbox", { name: /^Parti/ });
     fireEvent.change(input, { target: { value: " ELM-1 " } });
     fireEvent.keyDown(input, { key: "Enter" });
     expect(await screen.findByText("Dönem girin")).toBeTruthy();
