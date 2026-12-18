@@ -113,7 +113,7 @@ type ReportViewProps = {
   actions?: ReactNode;
   /** The line under the title (default the report's description). */
   subtitle?: ReactNode;
-  /** A back arrow before the title. */
+  /** A back arrow before the title (app-kit 1–5); with app-kit 6 Back is the shell's and this is ignored. */
   hasBack?: boolean;
   /** `data-testid` of the page. */
   testId?: string;
