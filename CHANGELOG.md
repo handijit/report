@@ -6,6 +6,13 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.3.5] - 2026-12-19
+
+### Changed
+
+- The scheduled exports' doc and the README no longer call mailing a report an add-on (D43: no
+  add-ons); it is simply not built in.
+
 ## [1.3.4] - 2026-12-19
 
 ### Changed

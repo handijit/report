@@ -189,8 +189,8 @@ const ABSOLUTE = /^(\/|[A-Za-z]:[\\/]|\\\\[^\\])/;
  * whose rule is `@handijitcom/recurrence`'s, kept in its own table. The file is written to a
  * folder: `runDue` hands each due export to the program's producer, which reads the report (a
  * report job), writes the file (`writeReport`, or a printout through `renderReportDocument`) and
- * puts it in the folder (`writeReportFile` with `node:fs`). Mailing the file is not built in
- * (ORTAK §13: an add-on, if ever); the run state is local to the installation (ORTAK §3).
+ * puts it in the folder (`writeReportFile` with `node:fs`). Mailing the file is not built in;
+ * the run state is local to the installation (ORTAK §3).
  */
 const createScheduledExports = (
   context: DataContext,

@@ -44,7 +44,7 @@ report registry and the Reports screen; reports R01 … with Excel and PDF).
   report and the user's permissions; a period chosen as "Bu ay" stays "Bu ay". A scheduled
   export runs on a `@handijitcom/recurrence` rule and writes its file to a folder; its run state
   is local to the installation, missed runs are one run, and a failure is kept with its
-  sentence. Mailing a report is not built in (ORTAK §13: an integration is an add-on).
+  sentence. Mailing a report is not built in.
 - **Report jobs.** A whole report is read in the data process page by page, giving its other
   requests their turn; progress after every page, `slow` past 10 s (the view then shows a bar
   and a cancel button), cancelled before the next page.
