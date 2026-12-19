@@ -18,7 +18,7 @@ import type { ReportTexts } from "./texts";
  * - `WRONG_STATUS`: the report job was cancelled before it finished.
  * - `FORBIDDEN`: the user lacks the permission of the report, a column, a filter or a record.
  * - `BLOCKED`: a total is past the largest number that is stored exactly, or the exported file
- *   cannot be written to its folder. (`LIMIT_REACHED` is ORTAK's trial limit, never a report's.)
+ *   cannot be written to its folder.
  *
  * `details.reason` names the refusal (`ReportRefusal`). A stale `version` or a deleted row come
  * through as `@handijitcom/data`'s `VERSION_CONFLICT` and `DELETED`.

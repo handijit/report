@@ -476,7 +476,6 @@ refusal's name in `details.reason`. `REPORT_REFUSAL_CODES` maps each name that i
 | `BLOCKED`      | `TOTAL_OVERFLOW`, `WRITE_FAILED`                                                                                                                                                                                            |
 
 A stale `version` and a deleted row come through as data's `VERSION_CONFLICT` and `DELETED`.
-`LIMIT_REACHED` is ORTAK's trial limit and never a report's refusal.
 
 ## Migrating from @handijit/report
 
