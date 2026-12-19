@@ -21,7 +21,7 @@ const CELL =
  * company's letterhead with the report's title and filters (the title alone when there is no
  * company), the table with its head repeated on every page, the totals row after the last row
  * (in bold, once), the row count and the print time, and the company's footer. Every class is
- * `@handijitcom/document-theme`'s (D29); the report has no look of its own. A user may change an
+ * `@handijitcom/document-theme`'s; the report has no look of its own. A user may change an
  * installed copy like any other template.
  */
 const REPORT_TEMPLATE_SOURCE = [

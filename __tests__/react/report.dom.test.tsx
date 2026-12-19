@@ -499,7 +499,7 @@ describe("ReportFilterBar", () => {
     </AppKitProvider>
   );
 
-  test("every filter and the grouping stand under a visible label (audit R1)", async () => {
+  test("every filter and the grouping stand under a visible label", async () => {
     render(
       <main>
         <Bar onChange={vi.fn()} onGroupingChange={vi.fn()} />

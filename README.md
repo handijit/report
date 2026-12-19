@@ -346,7 +346,7 @@ chain) and written only through `@handijitcom/data`'s store:
 
 | Specification name       | Code name                                                                                    |
 | ------------------------ | -------------------------------------------------------------------------------------------- |
-| `report` (paket)         | `@handijitcom/report` (PAKETLER §5, D29)                                                     |
+| `report` (paket)         | `@handijitcom/report` (PAKETLER §5, ORTAK §15)                                               |
 | rapor tanımı kaydı       | `defineReport`, `createReportRegistry`                                                       |
 | sütun yetki anahtarı     | `restricted: "prices.view"` on a column, a filter or a report                                |
 | adla kayıtlı süzgeç      | `report_saved_filter`, `createSavedFilters`, `checkPreset`                                   |
@@ -410,11 +410,11 @@ never over another (`name (2).xlsx`); a folder that cannot be written is `BLOCKE
 `toReportDocument(definition, input, options)`: the report as text cells, each written as the
 screen writes it, with the totals row, the filters in words and a remark when fewer rows are
 printed than match. `input.company` is the theme's `DocumentCompany` (`data_company`'s name,
-address, tax office and number, logo, …): only the user's company is printed (D30).
+address, tax office and number, logo, …): only the user's company is printed (ORTAK §15).
 
 `reportTemplate(texts?)`: the layout as a `@handijitcom/doc-template` template (`report.table`,
 A4 landscape) to install in the program's template store; `reportPrintData(document)` is its
-data. The layout has no look of its own (D29): the theme's letterhead (the title alone without a
+data. The layout has no look of its own: the theme's letterhead (the title alone without a
 company), the line table with its head repeated on every page, the totals row once after the
 last row, the row count and the print time, and the company's footer.
 
@@ -484,7 +484,7 @@ A stale `version` and a deleted row come through as data's `VERSION_CONFLICT` an
 | `@handijit/report`, `@handijit/*` peers                                    | `@handijitcom/report`, `@handijitcom/*` peers (data 2.1, date, ui 3, …)                                          |
 | `ReportError` `code`: the refusal's name (`RESTRICTED`, `NAME_TAKEN`, …)   | `code`: ORTAK §10 (`FORBIDDEN`, `CONFLICT`, …); the name in `details.reason`; `REPORT_REFUSAL_CODES`             |
 | `ReportErrorCode` (20 names)                                               | `ReportErrorCode` (7 codes) and `ReportRefusal` (the names)                                                      |
-| Scheduled export: `recipients`, `INVALID_EMAIL`, `DESTINATION_REQUIRED`    | Removed (Ek A: "dönemsel e-posta raporu"); `folder` required, `FOLDER_REQUIRED`                                  |
+| Scheduled export: `recipients`, `INVALID_EMAIL`, `DESTINATION_REQUIRED`    | Removed (reports are not e-mailed); `folder` required, `FOLDER_REQUIRED`                                         |
 | `renderReportDocument(document, { paper, margin, lang, letterheadTexts })` | `renderReportDocument(document, { stylesheet, paper, margin, pageNumbers, lang, source })` on `reportTemplate()` |
 | The printout's own CSS (`.hd-report__table`, 10 mm margins)                | `@handijitcom/document-theme`'s classes and margins only                                                         |
 | `program-tools verify contract`                                            | Dropped                                                                                                          |
