@@ -11,8 +11,8 @@ import type {
   NumberFilter,
   QuickRange,
   ReportChoice,
-  ReportDefinition,
   ReportFilter,
+  SourcelessReport,
 } from "@handijitcom/report";
 import { DateField, DateRange, Field, Input, Select } from "@handijitcom/ui";
 import type { FieldChildProps } from "@handijitcom/ui";
@@ -25,7 +25,7 @@ import { useReportTexts } from "./texts";
 /** Props of `ReportFilterBar`. */
 type ReportFilterBarProps = {
   /** The report. */
-  definition: ReportDefinition;
+  definition: SourcelessReport;
   /** The filters' values. */
   values: FilterValues;
   /** Called with every filter's next values. */

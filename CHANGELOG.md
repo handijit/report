@@ -6,6 +6,45 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-22
+
+The part of the service engine's Raporlar that every engine needs: an engine now writes its
+reports, not their list, screen, printout and files.
+
+### Added
+
+- `reportColumn` and `reportFilter`: the columns and filters most reports are made of;
+  `labelSql` (a `CASE` with a list's labels), `periodDays` (the days of a period the SQL reads
+  itself) and `localizeReport` (the program's words in a definition and its SQL).
+- `/sqlite`: `createReportOperations` (`dashboard.report.list`, `.get`, `.page`, and `read` for
+  the printout and the file; the reports of a module that is off do not exist, and there are no
+  permissions) and `registerReportFunctions` (SQL's `report_day`, an instant's day in the
+  company's time zone).
+- `/print`: `reportOutput`, the reports as an output of doc-template's `createOutputs`, never a
+  final document.
+- `/react`: `ReportsPage` and `ReportScreen`; printing and saving are props
+  (`reportOutputItem`), so neither knows Electron.
+- `SourcelessReport`, a definition without its SQL: `ReportView`, `ReportFilterBar`,
+  `initialValues`, `visibleColumns` and `describeFilters` take one.
+
+### Changed
+
+- The oldest `@handijitcom/app-kit` accepted is 1.11 (was 1.4): `ReportsList` and
+  `ProgramRefusalError` are not in an older one.
+
+### Fixed
+
+Against the service engine's own code, each with a test:
+
+- A printout's filter line names a choice the program gives ("İş türü: Mekanik") instead of its id.
+- A printout's times are in the company's time zone, not always Istanbul's.
+- A printout or a file asked for without a request shows the columns of the grouping its rows are
+  read under.
+- A definition with a `normalize` function reaches the page: the function stays in the data
+  process.
+- Going from one report to another starts with the new report's filters, not the last one's.
+- A `$` in a program's word is written as it is.
+
 ## [1.3.5] - 2026-12-19
 
 ### Changed

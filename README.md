@@ -73,7 +73,7 @@ report registry and the Reports screen; reports R01 … with Excel and PDF).
   refusal's name in `details.reason`.
 - **Turkish texts as defaults**, every one overridable through app-kit's one pattern
   (`ReportTextsProvider`, `mergeTexts`).
-- **126 tests, 100 % coverage** of statements, branches, functions and lines; Node 24+,
+- **153 tests, 100 % coverage** of statements, branches, functions and lines; Node 24+,
   Electron's main and utility processes, any evergreen browser for the pure, print and React
   entries.
 
@@ -98,13 +98,13 @@ report registry and the Reports screen; reports R01 … with Excel and PDF).
 - Node.js 24 or later; the data process of an Electron program (`node:sqlite`).
 - Peers, by entry:
 
-| Entry     | Peers                                                                                                                                                                                                                 |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.`       | `@handijitcom/data` ^2.1 (search words, `ServiceError`), `date` ^1.0 (day arithmetic, time zones), `decimal` ^1.0 (exact cell numbers), `tr-codes` ^1.0 (a currency's minor unit), `app-kit` ^1.0 (formatters, texts) |
-| `/sqlite` | those, `@handijitcom/data/sqlite` (the store, the module migration), `recurrence` ^1.0 (a scheduled export's rule), `tr` ^1.1 (`compareTr`)                                                                           |
-| `/sheet`  | `@handijitcom/data/sheet` (the Excel and CSV codec)                                                                                                                                                                   |
-| `/print`  | `@handijitcom/doc-template` ^1.0 and `document-theme` ^1.2 (the template, the letterhead, the look)                                                                                                                   |
-| `/react`  | `react` 19, `@handijitcom/ui` ^3.20, `app-kit/react`, `react-bootstrap-icons`                                                                                                                                         |
+| Entry     | Peers                                                                                                                                                                                                                  |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.`       | `@handijitcom/data` ^2.1 (search words, `ServiceError`), `date` ^1.0 (day arithmetic, time zones), `decimal` ^1.0 (exact cell numbers), `tr-codes` ^1.0 (a currency's minor unit), `app-kit` ^1.11 (formatters, texts) |
+| `/sqlite` | those, `@handijitcom/data/sqlite` (the store, the module migration), `recurrence` ^1.0 (a scheduled export's rule), `tr` ^1.1 (`compareTr`)                                                                            |
+| `/sheet`  | `@handijitcom/data/sheet` (the Excel and CSV codec)                                                                                                                                                                    |
+| `/print`  | `@handijitcom/doc-template` ^1.0 and `document-theme` ^1.2 (the template, the letterhead, the look)                                                                                                                    |
+| `/react`  | `react` 19, `@handijitcom/ui` ^3.20, `app-kit/react`, `react-bootstrap-icons`                                                                                                                                          |
 
 ## Installation
 
@@ -308,6 +308,85 @@ For an engine's migration chain, `REPORT_MODULE` (same entry) declares the modul
 `@handijitcom/engine-kit`'s `defineEngineModule` takes it: `report`, layer `infrastructure`, its
 tables and steps, nothing before it but `data` and `enginekit`.
 
+### An engine's Raporlar
+
+An engine writes its reports with the shared builders and gets the list, the screen, the printout
+and the files from the package:
+
+```ts
+import {
+  labelSql,
+  periodDays,
+  reportColumn,
+  reportFilter,
+} from "@handijitcom/report";
+
+const DAY_END = {
+  id: "salon.r01",
+  title: "Gün sonu",
+  description: "Kasaya giren tahsilat, gün gün.",
+  group: "billing", // the module
+  source: (values) => ({
+    sql: `SELECT m.id, report_day(m.at) AS day, ${labelSql("m.method", METHODS)} AS method,
+            m.amount, m.currency FROM treasury_movement m WHERE report_day(m.at) BETWEEN ? AND ?`,
+    params: periodDays(values),
+  }),
+  rowKey: "id",
+  columns: [
+    reportColumn.day("day", "Gün"),
+    reportColumn.text("method", "Ödeme türü"),
+    reportColumn.money("amount", "Tutar"),
+  ],
+  filters: [reportFilter.sourcePeriod()],
+};
+```
+
+In the data process, once per opened file:
+
+```ts
+import { operationTable } from "@handijitcom/engine-kit/sqlite";
+import { reportOutput } from "@handijitcom/report/print";
+import {
+  createReportOperations,
+  registerReportFunctions,
+} from "@handijitcom/report/sqlite";
+
+registerReportFunctions(db, { timeZone });
+const reports = createReportOperations({
+  db,
+  definitions: () => [DAY_END, ...sectorReports],
+  groups: modules.map(({ code, label }) => ({ id: code, label })),
+  isModuleOn,
+  today: clock.today,
+  now: clock.now,
+  timeZone,
+  words: () => ({ "{object}": term("object") }), // the marks the definitions write
+  choices: { type: () => workTypes() }, // the lists the definitions leave to the engine
+});
+const table = operationTable(world, "dashboard", reports.operations);
+outputs.register(reportOutput(reports)); // doc-template's createOutputs
+```
+
+In the page, over the program's own calls:
+
+```tsx
+import { ReportScreen, ReportsPage } from "@handijitcom/report/react";
+
+<ReportsPage
+  load={() => call("dashboard.report.list", {})}
+  onOpen={openReport}
+/>;
+
+<ReportScreen
+  id={id}
+  load={(id) => call("dashboard.report.get", { id })}
+  fetchPage={(id, request) => call("dashboard.report.page", { id, request })}
+  onExport={(item) => saveOutput(item)}
+  onPrint={(item) => printOutput(item)}
+  onBack={openReports}
+/>;
+```
+
 ## Definitions
 
 | Part                                              | What it holds                                                                                                                                                                                                                                        |
@@ -366,6 +445,12 @@ chain) and written only through `@handijitcom/data`'s store:
 
 | Export                                                                                          | What it does                                                                                            |
 | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `reportColumn.{money, day, text, code, integer, count}`                                         | A column as most reports write it; `options` lays anything else over it.                                |
+| `reportFilter.{period, sourcePeriod, choice, account, asOf}`                                    | The filters every engine's reports share; `sourcePeriod` is the period the SQL reads itself.            |
+| `periodDays(values, key?)`                                                                      | That period's first and last day, for the source's parameters; one open end is that one day.            |
+| `labelSql(column, options)`                                                                     | SQL that writes each stored value's label.                                                              |
+| `localizeReport(definition, words)`                                                             | The program's word for each mark (`"{object}"`), in the texts and in the SQL's string literals.         |
+| `reportOutputItem(id, { request, columns }, format?)`, `REPORT_OUTPUT`                          | A report's screen as the program's `report` output, every row of it.                                    |
 | `defineReport(definition)`                                                                      | Checks a definition and returns it unchanged.                                                           |
 | `createReportRegistry(definitions, groups?)`                                                    | `list()`, `get(id)`, `catalogue(query, granted)` (folded search, ungranted reports left out).           |
 | `planReport(definition, request, { granted, texts })`                                           | A request checked against its definition and permissions; refusals are `ReportError`s naming the field. |
@@ -385,17 +470,19 @@ chain) and written only through `@handijitcom/data`'s store:
 
 ### `@handijitcom/report/sqlite` (data process)
 
-| Export                                                                                                                               | What it does                                                                                                                                   |
-| ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `runReport(db, definition, request, { granted, timeZone, texts })`                                                                   | One page; the first page also has `total` and `totals`.                                                                                        |
-| `readReport(db, definition, request, { pageSize, … })`                                                                               | `total`, `totals` and `pages()`, every row to the last.                                                                                        |
-| `readReportJob(db, definition, request, { signal, onProgress, slowAfterMs, … })`                                                     | The whole reading as a promise, page by page with the process's other requests between; `WRONG_STATUS` (`CANCELLED`) when the signal stops it. |
-| `createReportJobs({ slowAfterMs?, now? })`                                                                                           | `start` (an id and `done`), `progress(id)`, `cancel(id)`, `forget(id)`, `running()`: the jobs a screen follows across the bridge.              |
-| `readConsolidatedReport(companies, definition, request, options)`                                                                    | The report over several company files (`{ id, name, db }`), rows tagged with the company, totals per company and combined.                     |
-| `runDashboardTiles(db, tiles, { granted, values })`                                                                                  | Each visible tile's rows (`ok`) or why it failed (`failed`).                                                                                   |
-| `migrateReportSchema(db, { transaction? })`, `reportSchemaVersion`, `REPORT_TABLES`, `REPORT_SCHEMA_V1_SQL`, `REPORT_SCHEMA_VERSION` | The package's tables in one step, for the host's migration chain and data's table registry.                                                    |
-| `createSavedFilters(context, { report, managePermission?, texts? })`                                                                 | `save`, `update`, `remove`, `get`, `list(reportId, actor)`; each call takes the actor (`{ userId, granted }`).                                 |
-| `createScheduledExports(context, { report, managePermission?, timeZone?, texts? })`                                                  | `save`, `update`, `remove`, `get`, `list`, `due(now?)`, `runDue({ run, now?, signal? })`.                                                      |
+| Export                                                                                                                               | What it does                                                                                                                                                                                                                                                                               |
+| ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `createReportOperations({ db, definitions, groups, isModuleOn, today, now, timeZone?, words?, choices?, texts? })`                   | `operations`: `dashboard.report.list`, `.get` and `.page` for engine-kit's `operationTable`; `read(id, params)`: the whole report, for `reportOutput`. A module that is off has no reports; a definition with `restricted`, an unknown `group` or a list without choices is a `TypeError`. |
+| `registerReportFunctions(db, { timeZone? })`                                                                                         | SQL's `report_day(instant)`: the day in the company's time zone, null for null. Once per connection.                                                                                                                                                                                       |
+| `runReport(db, definition, request, { granted, timeZone, texts })`                                                                   | One page; the first page also has `total` and `totals`.                                                                                                                                                                                                                                    |
+| `readReport(db, definition, request, { pageSize, … })`                                                                               | `total`, `totals` and `pages()`, every row to the last.                                                                                                                                                                                                                                    |
+| `readReportJob(db, definition, request, { signal, onProgress, slowAfterMs, … })`                                                     | The whole reading as a promise, page by page with the process's other requests between; `WRONG_STATUS` (`CANCELLED`) when the signal stops it.                                                                                                                                             |
+| `createReportJobs({ slowAfterMs?, now? })`                                                                                           | `start` (an id and `done`), `progress(id)`, `cancel(id)`, `forget(id)`, `running()`: the jobs a screen follows across the bridge.                                                                                                                                                          |
+| `readConsolidatedReport(companies, definition, request, options)`                                                                    | The report over several company files (`{ id, name, db }`), rows tagged with the company, totals per company and combined.                                                                                                                                                                 |
+| `runDashboardTiles(db, tiles, { granted, values })`                                                                                  | Each visible tile's rows (`ok`) or why it failed (`failed`).                                                                                                                                                                                                                               |
+| `migrateReportSchema(db, { transaction? })`, `reportSchemaVersion`, `REPORT_TABLES`, `REPORT_SCHEMA_V1_SQL`, `REPORT_SCHEMA_VERSION` | The package's tables in one step, for the host's migration chain and data's table registry.                                                                                                                                                                                                |
+| `createSavedFilters(context, { report, managePermission?, texts? })`                                                                 | `save`, `update`, `remove`, `get`, `list(reportId, actor)`; each call takes the actor (`{ userId, granted }`).                                                                                                                                                                             |
+| `createScheduledExports(context, { report, managePermission?, timeZone?, texts? })`                                                  | `save`, `update`, `remove`, `get`, `list`, `due(now?)`, `runDue({ run, now?, signal? })`.                                                                                                                                                                                                  |
 
 ### `@handijitcom/report/sheet` (main or the data process)
 
@@ -412,6 +499,10 @@ screen writes it, with the totals row, the filters in words and a remark when fe
 printed than match. `input.company` is the theme's `DocumentCompany` (`data_company`'s name,
 address, tax office and number, logo, …): only the user's company is printed (ORTAK §15).
 
+`reportOutput(reports)`: the reports of `createReportOperations` as an `OutputProvider` of
+`@handijitcom/doc-template/sqlite` (1.5 or later), code `report`: the A4 landscape printout, and the
+tables of an Excel or CSV file (`params.format`). A report is a list, so a printout is never kept.
+
 `reportTemplate(texts?)`: the layout as a `@handijitcom/doc-template` template (`report.table`,
 A4 landscape) to install in the program's template store; `reportPrintData(document)` is its
 data. The layout has no look of its own: the theme's letterhead (the title alone without a
@@ -425,7 +516,7 @@ doc-template's `renderDocument` of that layout (or an installed copy's `source`)
 
 ### `@handijitcom/report/react` (renderer)
 
-`ReportView` (the whole screen), `ReportFilterBar`, `ReportTable`, `useReportPages`,
+`ReportsPage` (the reports by module), `ReportScreen` (one report, opened by its id), `ReportView` (the whole screen), `ReportFilterBar`, `ReportTable`, `useReportPages`,
 `ReportTextsProvider`, `useReportTexts`. ⌘E writes Excel and ⌘P prints, unless a dialog is open.
 `ReportView` opens with a saved filter's `values`, `grouping` and `columns`, tells the host its
 state (`onStateChange`, to save it), and shows a report job's `progress` past its slow mark with
@@ -498,12 +589,12 @@ Measured by `npm run size` on the build (unminified; the program's bundler minif
 
 | File               | Gzip     |
 | ------------------ | -------- |
-| `build/index.mjs`  | 15.55 kB |
-| `build/sqlite.mjs` | 13.54 kB |
+| `build/index.mjs`  | 17.66 kB |
+| `build/sqlite.mjs` | 15.58 kB |
 | `build/sheet.mjs`  | 1.28 kB  |
-| `build/print.mjs`  | 2.22 kB  |
-| `build/react.mjs`  | 7.13 kB  |
-| `build/styles.css` | 0.55 kB  |
+| `build/print.mjs`  | 2.67 kB  |
+| `build/react.mjs`  | 8.45 kB  |
+| `build/styles.css` | 0.56 kB  |
 
 ## Contributing
 

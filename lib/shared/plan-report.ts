@@ -7,6 +7,7 @@ import type {
   ReportDefinition,
   ReportFilter,
   ReportGrouping,
+  SourcelessReport,
 } from "../types/definition";
 import type { ReportCursor, ReportRequest } from "../types/request";
 import { groupedColumns, isGranted, restrictionProblem } from "./columns";
@@ -286,7 +287,7 @@ const planReport = (
  * default, a date range's quick period as its days. Filters without a default are left out.
  */
 const initialValues = (
-  definition: ReportDefinition,
+  definition: SourcelessReport,
   today: string
 ): FilterValues => {
   const values: Record<string, FilterValue> = {};

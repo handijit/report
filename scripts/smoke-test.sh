@@ -26,9 +26,9 @@ import { DatabaseSync } from "node:sqlite";
 
 import { createDataContext, migrateDataTables } from "@handijitcom/data/sqlite";
 import { createReportRegistry, defineReport, isReportError } from "@handijitcom/report";
-import { createSavedFilters, migrateReportSchema, runReport } from "@handijitcom/report/sqlite";
+import { createReportOperations, createSavedFilters, migrateReportSchema, registerReportFunctions, runReport } from "@handijitcom/report/sqlite";
 import { writeReport } from "@handijitcom/report/sheet";
-import { renderReportDocument, toReportDocument } from "@handijitcom/report/print";
+import { renderReportDocument, reportOutput, toReportDocument } from "@handijitcom/report/print";
 
 const db = new DatabaseSync(":memory:");
 db.exec("CREATE TABLE t (id TEXT, code TEXT, amount INTEGER); INSERT INTO t VALUES ('1', 'A', 150), ('2', 'B', 250)");
@@ -52,6 +52,14 @@ const csv = new TextDecoder().decode(writeReport(SALES, { pages: () => [page.row
 if (!csv.startsWith("Kod;Tutar") || !csv.includes(";1,5")) throw new Error("ESM: the sheet entry is broken");
 const printed = renderReportDocument(toReportDocument(SALES, { rows: page.rows, company: { name: "Han Ticaret" } }), { stylesheet: "" });
 if (!printed.html.includes("Han Ticaret") || printed.widthMm !== 297) throw new Error("ESM: the print entry is broken");
+registerReportFunctions(db);
+const reports = createReportOperations({ db, definitions: () => [{ ...SALES, group: "billing" }], groups: [{ id: "billing", label: "Kasa" }],
+  isModuleOn: () => true, today: () => "2026-11-15", now: () => "2026-11-14T21:30:00.000Z" });
+const [listed] = reports.operations["dashboard.report.list"].run({ query: "" });
+const file = reportOutput(reports).excel("sales", {});
+if (listed.reports[0].id !== "sales" || file.fileName !== "Satışlar 2026-11-15 0030.xlsx"
+  || db.prepare("SELECT report_day('2026-11-14T21:30:00.000Z') AS d").get().d !== "2026-11-15")
+  throw new Error("ESM: the report operations are broken");
 console.log("@handijitcom/report, /sqlite, /sheet, /print: ESM OK");
 JS
 
@@ -63,7 +71,7 @@ const { REPORT_TEXTS, defineReport } = require("@handijitcom/report");
 const { REPORT_SCHEMA_VERSION } = require("@handijitcom/report/sqlite");
 const { writeReportFile } = require("@handijitcom/report/sheet");
 const { reportTemplate } = require("@handijitcom/report/print");
-const { ReportView } = require("@handijitcom/report/react");
+const { ReportsPage, ReportView } = require("@handijitcom/report/react");
 
 if (REPORT_TEXTS.values.total !== "Toplam" || REPORT_SCHEMA_VERSION !== 1 || typeof writeReportFile !== "function"
   || reportTemplate().paper !== "A4-landscape")
@@ -72,7 +80,7 @@ const definition = defineReport({ id: "r", title: "Rapor", source: "SELECT 1 AS 
   columns: [{ key: "id", label: "No", kind: "code" }] });
 const html = renderToStaticMarkup(createElement(AppKitProvider, null,
   createElement(ReportView, { definition, today: "2026-11-14", fetchPage: () => new Promise(() => undefined) })));
-if (!html.includes("Rapor")) throw new Error("CJS: the react entry is broken");
+if (!html.includes("Rapor") || typeof ReportsPage !== "function") throw new Error("CJS: the react entry is broken");
 console.log("@handijitcom/report, /sqlite, /sheet, /print, /react: CJS OK");
 JS
 

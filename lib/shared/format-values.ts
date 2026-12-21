@@ -13,7 +13,7 @@ import type {
   FilterValues,
   ReportChoice,
   ReportColumn,
-  ReportDefinition,
+  SourcelessReport,
   ReportValueKind,
 } from "../types/definition";
 import type { ReportTotal, ReportValue } from "../types/request";
@@ -172,7 +172,7 @@ type FilterState = {
  * 10.11.2026", "Depo: Merkez", the grouping last. Filters without a value are left out.
  */
 const describeFilters = (
-  definition: ReportDefinition,
+  definition: SourcelessReport,
   { values, grouping = null, options = {} }: FilterState,
   { format = DEFAULT_FORMAT, texts = REPORT_TEXTS }: FormatValueOptions = {}
 ): string[] => {

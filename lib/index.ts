@@ -56,6 +56,16 @@ export type {
   PlannedValue,
   ReportPlan,
 } from "./shared/plan-report";
+export {
+  labelSql,
+  periodDays,
+  reportColumn,
+  reportFilter,
+} from "./shared/builders";
+export type { ColumnOptions } from "./shared/builders";
+export { localizeReport } from "./shared/localize-report";
+export { REPORT_OUTPUT, reportOutputItem } from "./shared/output-item";
+export type { ReportOutputItem, ReportScreenState } from "./shared/output-item";
 export { DEFAULT_QUICK_RANGES, quickRangeDates } from "./shared/quick-ranges";
 export {
   checkPreset,
@@ -100,8 +110,15 @@ export type {
   ReportSource,
   ReportValueKind,
   SearchFilter,
+  SourcelessReport,
   TextFilter,
 } from "./types/definition";
+export type {
+  CatalogueModule,
+  OpenedReport,
+  ReportOutputReading,
+  ReportOutputSource,
+} from "./types/operations";
 export type {
   ReportCursor,
   ReportPage,

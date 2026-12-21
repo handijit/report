@@ -3,6 +3,7 @@ import type {
   ReportColumn,
   ReportDefinition,
   ReportGrouping,
+  SourcelessReport,
 } from "../types/definition";
 
 /** Whether a permission-guarded part is allowed: unguarded, or its permission granted. */
@@ -67,7 +68,7 @@ type VisibleColumnsOptions = {
  * hidden).
  */
 const visibleColumns = (
-  definition: ReportDefinition,
+  definition: SourcelessReport,
   {
     target = "screen",
     granted = [],

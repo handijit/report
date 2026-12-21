@@ -9,6 +9,15 @@ export type {
 } from "./sqlite/consolidated";
 export { runDashboardTiles } from "./sqlite/dashboard";
 export type { DashboardOptions } from "./sqlite/dashboard";
+export { registerReportFunctions } from "./sqlite/functions";
+export type { FunctionConnection } from "./sqlite/functions";
+export { createReportOperations } from "./sqlite/operations";
+export type {
+  ReportInput,
+  ReportOperation,
+  ReportOperations,
+  ReportOperationsOptions,
+} from "./sqlite/operations";
 export {
   SLOW_AFTER_MS,
   createReportJobs,

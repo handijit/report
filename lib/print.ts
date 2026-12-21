@@ -11,6 +11,8 @@ export type {
   RenderReportOptions,
   ReportPrintData,
 } from "./print/render-report-document";
+export { reportOutput } from "./print/report-output";
+export type { ReportOutput } from "./print/report-output";
 export { toReportDocument } from "./print/report-document";
 export type {
   DocumentColumn,

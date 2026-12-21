@@ -6,11 +6,11 @@ import { brotliCompressSync, gzipSync } from "node:zlib";
 // bundler minifies), so the budgets catch an accidentally bundled peer or a copy of another
 // entry. The stylesheet ships as written.
 const BUDGETS = {
-  "build/index.mjs": 17_100,
-  "build/sqlite.mjs": 14_900,
+  "build/index.mjs": 19_400,
+  "build/sqlite.mjs": 17_100,
   "build/sheet.mjs": 1_400,
-  "build/print.mjs": 2_500,
-  "build/react.mjs": 7_800,
+  "build/print.mjs": 2_900,
+  "build/react.mjs": 9_300,
   "build/styles.css": 600,
 };
 const ENTRIES = ["index", "sqlite", "sheet", "print", "react"];

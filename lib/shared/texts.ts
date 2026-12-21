@@ -88,6 +88,11 @@ const REPORT_TEXTS = {
     progressCount: "{read} / {total} satır",
     cancel: "İptal",
   },
+  /** The Raporlar pages (`ReportsPage`, `ReportScreen`). */
+  screens: {
+    /** The way back to the list. */
+    back: "Raporlar",
+  },
   schedule: {
     /** A meter rule (every 10 000 km) given to a scheduled export. */
     calendarOnly: "takvime bağlı bir kural seçin.",

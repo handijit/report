@@ -250,6 +250,12 @@ type ReportDefinition = {
   readonly sort?: ReportSort;
 };
 
+/**
+ * A definition without its SQL: all a screen needs. The data process keeps the source and hands
+ * this to the page (`createReportOperations`).
+ */
+type SourcelessReport = Omit<ReportDefinition, "source">;
+
 export type {
   BooleanFilter,
   ChoiceFilter,
@@ -271,5 +277,6 @@ export type {
   ReportSource,
   ReportValueKind,
   SearchFilter,
+  SourcelessReport,
   TextFilter,
 };

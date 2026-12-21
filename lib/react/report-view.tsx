@@ -16,12 +16,12 @@ import type {
   FilterValues,
   ReportChoice,
   ReportColumn,
-  ReportDefinition,
   ReportPage,
   ReportProgress,
   ReportRequest,
   ReportRow,
   ReportSort,
+  SourcelessReport,
 } from "@handijitcom/report";
 import {
   Alert,
@@ -62,7 +62,7 @@ type ReportViewState = {
 /** Props of `ReportView`. */
 type ReportViewProps = {
   /** The report. */
-  definition: ReportDefinition;
+  definition: SourcelessReport;
   /** Reads a page in the data process (`runReport` behind the program's bridge). */
   fetchPage: (request: ReportRequest) => Promise<ReportPage>;
   /** The permissions of the user (default none). */
@@ -121,7 +121,7 @@ type ReportViewProps = {
 
 /** The first required filter without a value, or undefined. */
 const missingRequired = (
-  definition: ReportDefinition,
+  definition: SourcelessReport,
   values: FilterValues,
   granted: readonly string[]
 ): string | undefined =>
@@ -139,7 +139,7 @@ const missingRequired = (
 
 /** Only the values of filters the user may use, nothing empty: what a request carries. */
 const requestValues = (
-  definition: ReportDefinition,
+  definition: SourcelessReport,
   values: FilterValues,
   granted: readonly string[]
 ): FilterValues => {
@@ -328,7 +328,8 @@ const ReportView = ({
 
   return (
     <Page
-      hasBack={hasBack}
+      // Only app-kit 1 to 5 draw it; a later Page has no such prop.
+      {...(hasBack ? { hasBack } : {})}
       title={definition.title}
       subtitle={subtitle ?? definition.description}
       {...(testId === undefined ? {} : { testId })}
