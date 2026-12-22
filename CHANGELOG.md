@@ -11,6 +11,8 @@ All notable changes to this package are documented here. The format follows
 ### Fixed
 
 - A period's two days stay side by side in the filter bar, also beside three other filters at 1280 px.
+- A file's totals row names its currency as people read it ("Toplam (TL)", "Toplam (g has)"). Requires
+  `@handijitcom/tr-codes` ^1.4.0.
 
 ## [1.6.2] - 2026-12-22
 

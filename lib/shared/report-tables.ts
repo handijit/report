@@ -8,7 +8,7 @@ import type {
 } from "@handijitcom/data";
 import { toNumber } from "@handijitcom/decimal";
 import { formatDateTime } from "@handijitcom/date";
-import { minorUnitOf } from "@handijitcom/tr-codes";
+import { currencyLabelOf, minorUnitOf } from "@handijitcom/tr-codes";
 
 import type { ReportColumn, ReportDefinition } from "../types/definition";
 import type {
@@ -212,7 +212,8 @@ const totalsRows = (
     const unnamed = [...kinds]
       .filter(([field, each]) => each.length > 1 && !own.has(field))
       .map(([, each]) => each[at])
-      .filter((kind) => typeof kind === "string");
+      .filter((kind) => typeof kind === "string")
+      .map(currencyLabelOf);
     const label =
       unnamed.length === 0
         ? texts.values.total

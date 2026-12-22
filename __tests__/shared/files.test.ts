@@ -291,7 +291,7 @@ describe("toReportTables", () => {
         3
       )
     ).toEqual([
-      ["Toplam (TRY)", 1234.56, 1],
+      ["Toplam (TL)", 1234.56, 1],
       ["Toplam (USD, adet)", 10.5, 2],
       ["Toplam (kg)", null, 3],
     ]);
