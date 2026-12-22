@@ -6,6 +6,12 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.6.3] - 2026-12-22
+
+### Fixed
+
+- A period's two days stay side by side in the filter bar, also beside three other filters at 1280 px.
+
 ## [1.6.2] - 2026-12-22
 
 ### Changed

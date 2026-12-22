@@ -52,21 +52,26 @@ const Labelled = ({
   label,
   isRequired = false,
   isWide = false,
+  isPeriod = false,
   children,
 }: {
   label: string;
   isRequired?: boolean;
-  /** Takes the room left (a search, a period). */
+  /** Takes the room left (a search). */
   isWide?: boolean;
+  /** Keeps the room its two days need side by side. */
+  isPeriod?: boolean;
   children: (control: FieldChildProps) => ReactNode;
 }): ReactElement => (
   <Field
     label={label}
     isRequired={isRequired}
     className={
-      isWide
-        ? "hd-report-filters__field hd-report-filters__wide"
-        : "hd-report-filters__field"
+      isPeriod
+        ? "hd-report-filters__field hd-report-filters__period"
+        : isWide
+          ? "hd-report-filters__field hd-report-filters__wide"
+          : "hd-report-filters__field"
     }
   >
     {children}
@@ -254,7 +259,7 @@ const ReportFilterBar = ({
     const period = typeof value === "object" && value !== null ? value : null;
     const ranges = filter.quickRanges ?? DEFAULT_QUICK_RANGES;
     return (
-      <Labelled key={filter.key} label={filter.label} isWide>
+      <Labelled key={filter.key} label={filter.label} isPeriod>
         {(control) => (
           <div className="hd-report-filters__range">
             <Select<QuickRange>

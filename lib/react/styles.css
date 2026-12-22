@@ -16,12 +16,20 @@
 }
 
 .hd-report-filters__field {
-  flex: 0 1 12rem;
+  flex: 1 1 9rem;
   min-width: 0;
+  max-width: 12rem;
 }
 
 .hd-report-filters__wide {
-  flex: 1 1 14rem;
+  flex: 1 1 12rem;
+  max-width: 28rem;
+}
+
+/* A period's two days stand side by side, whatever filters are beside it. */
+.hd-report-filters__period {
+  flex: 1 1 20rem;
+  min-width: min(100%, 20rem);
   max-width: 28rem;
 }
 

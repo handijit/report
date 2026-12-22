@@ -1,6 +1,6 @@
 {
   "name": "@handijitcom/report",
-  "version": "1.6.2",
+  "version": "1.6.3",
   "description": "Reports for Han Dijit desktop programs: the Raporlar list, screen, printout and files of an engine, definitions over an engine's SQL, a node:sqlite runner with keyset paging and totals that never mix currencies or units, jobs with cancel, saved filters, scheduled exports to a folder, consolidated reports, dashboard tiles, Excel/CSV, an A4 doc-template printout and a React view.",
   "author": "Ahmet ilhan <ahmetilhan.dev@gmail.com>",
   "license": "MIT",
