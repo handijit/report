@@ -98,13 +98,13 @@ report registry and the Reports screen; reports R01 … with Excel and PDF).
 - Node.js 24 or later; the data process of an Electron program (`node:sqlite`).
 - Peers, by entry:
 
-| Entry     | Peers                                                                                                                                                                                                                  |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Entry     | Peers                                                                                                                                                                                                                 |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `.`       | `@handijitcom/data` ^2.1 (search words, `ServiceError`), `date` ^1.0 (day arithmetic, time zones), `decimal` ^1.0 (exact cell numbers), `tr-codes` ^1.0 (a currency's minor unit), `app-kit` ^7.3 (formatters, texts) |
-| `/sqlite` | those, `@handijitcom/data/sqlite` (the store, the module migration), `recurrence` ^1.0 (a scheduled export's rule), `tr` ^1.1 (`compareTr`)                                                                            |
-| `/sheet`  | `@handijitcom/data/sheet` (the Excel and CSV codec)                                                                                                                                                                    |
-| `/print`  | `@handijitcom/doc-template` ^1.0 and `document-theme` ^1.2 (the template, the letterhead, the look)                                                                                                                    |
-| `/react`  | `react` 19, `@handijitcom/ui` ^3.20, `app-kit/react`, `react-bootstrap-icons`                                                                                                                                          |
+| `/sqlite` | those, `@handijitcom/data/sqlite` (the store, the module migration), `recurrence` ^1.0 (a scheduled export's rule), `tr` ^1.1 (`compareTr`)                                                                           |
+| `/sheet`  | `@handijitcom/data/sheet` (the Excel and CSV codec)                                                                                                                                                                   |
+| `/print`  | `@handijitcom/doc-template` ^1.0 and `document-theme` ^1.2 (the template, the letterhead, the look)                                                                                                                   |
+| `/react`  | `react` 19, `@handijitcom/ui` ^3.20, `app-kit/react`, `react-bootstrap-icons`                                                                                                                                         |
 
 ## Installation
 
