@@ -5,7 +5,7 @@ import {
   todayIso,
 } from "@handijitcom/app-kit";
 import type { Format } from "@handijitcom/app-kit";
-import { hasOpenDialog, Page } from "@handijitcom/app-kit/react";
+import { hasOpenDialog, Page, TableCard } from "@handijitcom/app-kit/react";
 import {
   describeFilters,
   initialValues,
@@ -162,8 +162,8 @@ const messageOf = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
 
 /**
- * A report on one screen: the filter bar, the rows with their totals on app-kit's
- * `VirtualTable` (keyset pages as the list scrolls), sortable headers, the grouping, a column
+ * A report on one screen, in one card (TASARIM §6): the filter bar, then the rows with their
+ * totals on app-kit's `VirtualTable` (keyset pages as the list scrolls), sortable headers, the grouping, a column
  * chooser, and the host's export (⌘E Excel, or CSV) and print (⌘P) with the current filters.
  * A report the user may not see shows why; a required filter shows what to enter first.
  */
@@ -318,6 +318,12 @@ const ReportView = ({
     setSelected(next);
   };
 
+  // Without a filter or a grouping the card starts with its table, no empty band over it.
+  const hasBar =
+    (definition.groupings ?? []).length > 0 ||
+    (definition.filters ?? []).some((filter) =>
+      isGranted(filter.restricted, granted)
+    );
   const empty =
     missing === undefined
       ? { title: texts.view.empty, description: texts.view.emptyHint }
@@ -417,24 +423,6 @@ const ReportView = ({
           )}
         </>
       }
-      toolbar={
-        isAllowed ? (
-          <ReportFilterBar
-            definition={definition}
-            values={values}
-            onChange={setValues}
-            today={today}
-            granted={granted}
-            options={options}
-            grouping={grouping}
-            onGroupingChange={(next) => {
-              setGrouping(next);
-              setSort(null);
-              setSelected(null);
-            }}
-          />
-        ) : undefined
-      }
     >
       {isAllowed ? (
         <div className="hd-report" data-tour="report-table">
@@ -489,28 +477,54 @@ const ReportView = ({
               {fillText(texts.view.moreFailed, { reason: pages.error })}
             </Alert>
           )}
-          <ReportTable
-            label={fillText(texts.view.tableLabel, { title: definition.title })}
-            columns={columns.length > 0 ? columns : choosable}
-            rows={pages.rows}
-            {...(pages.total === undefined ? {} : { total: pages.total })}
-            {...(pages.totals === undefined ? {} : { totals: pages.totals })}
-            hasMore={pages.hasMore}
-            isLoading={pages.isLoading}
-            error={pages.error}
-            onRetry={pages.reload}
-            onEndReached={pages.loadMore}
-            sort={
-              sort ?? (grouping === null ? (definition.sort ?? null) : null)
-            }
-            onSort={setSort}
-            empty={empty}
-            {...(onOpen === undefined ? {} : { onOpen })}
-            {...(rowTone === undefined ? {} : { rowTone })}
-            {...(renderCell === undefined ? {} : { renderCell })}
-            format={formatter}
-            testId="report-table"
-          />
+          <TableCard
+            isFill
+            {...(hasBar
+              ? {
+                  toolbar: (
+                    <ReportFilterBar
+                      definition={definition}
+                      values={values}
+                      onChange={setValues}
+                      today={today}
+                      granted={granted}
+                      options={options}
+                      grouping={grouping}
+                      onGroupingChange={(next) => {
+                        setGrouping(next);
+                        setSort(null);
+                        setSelected(null);
+                      }}
+                    />
+                  ),
+                }
+              : {})}
+          >
+            <ReportTable
+              label={fillText(texts.view.tableLabel, {
+                title: definition.title,
+              })}
+              columns={columns.length > 0 ? columns : choosable}
+              rows={pages.rows}
+              {...(pages.total === undefined ? {} : { total: pages.total })}
+              {...(pages.totals === undefined ? {} : { totals: pages.totals })}
+              hasMore={pages.hasMore}
+              isLoading={pages.isLoading}
+              error={pages.error}
+              onRetry={pages.reload}
+              onEndReached={pages.loadMore}
+              sort={
+                sort ?? (grouping === null ? (definition.sort ?? null) : null)
+              }
+              onSort={setSort}
+              empty={empty}
+              {...(onOpen === undefined ? {} : { onOpen })}
+              {...(rowTone === undefined ? {} : { rowTone })}
+              {...(renderCell === undefined ? {} : { renderCell })}
+              format={formatter}
+              testId="report-table"
+            />
+          </TableCard>
         </div>
       ) : (
         <Alert tone="info">{texts.view.restricted}</Alert>

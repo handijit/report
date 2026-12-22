@@ -100,7 +100,7 @@ report registry and the Reports screen; reports R01 … with Excel and PDF).
 
 | Entry     | Peers                                                                                                                                                                                                                  |
 | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.`       | `@handijitcom/data` ^2.1 (search words, `ServiceError`), `date` ^1.0 (day arithmetic, time zones), `decimal` ^1.0 (exact cell numbers), `tr-codes` ^1.0 (a currency's minor unit), `app-kit` ^1.11 (formatters, texts) |
+| `.`       | `@handijitcom/data` ^2.1 (search words, `ServiceError`), `date` ^1.0 (day arithmetic, time zones), `decimal` ^1.0 (exact cell numbers), `tr-codes` ^1.0 (a currency's minor unit), `app-kit` ^7.3 (formatters, texts) |
 | `/sqlite` | those, `@handijitcom/data/sqlite` (the store, the module migration), `recurrence` ^1.0 (a scheduled export's rule), `tr` ^1.1 (`compareTr`)                                                                            |
 | `/sheet`  | `@handijitcom/data/sheet` (the Excel and CSV codec)                                                                                                                                                                    |
 | `/print`  | `@handijitcom/doc-template` ^1.0 and `document-theme` ^1.2 (the template, the letterhead, the look)                                                                                                                    |
@@ -233,7 +233,9 @@ import { ReportView } from "@handijitcom/report/react";
 />;
 ```
 
-Import the stylesheet once, after ui's and app-kit's: `@handijitcom/report/styles.css`.
+Import the stylesheet once, after ui's and app-kit's: `@handijitcom/report/styles.css`. app-kit's
+`program.css` does not hold it, since this package depends on app-kit: an engine's one stylesheet
+lists it, or a program's own when it has no engine.
 
 Saved filters, scheduled exports, jobs and tiles, in the data process:
 

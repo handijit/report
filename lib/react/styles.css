@@ -22,6 +22,7 @@
 
 .hd-report-filters__wide {
   flex: 1 1 14rem;
+  max-width: 28rem;
 }
 
 .hd-report-filters__range {
@@ -37,6 +38,7 @@
   display: flex;
   flex: 1;
   flex-direction: column;
+  gap: var(--app-rhythm);
   min-height: 0;
 }
 

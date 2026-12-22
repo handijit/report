@@ -6,6 +6,15 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-22
+
+### Changed
+
+- `ReportView` is one card (TASARIM §6): the filters stand in the card's band over the table, not
+  bare on the page, and the table runs edge to edge. A notice over it keeps the page's rhythm; a
+  report without a filter and a grouping has no band.
+- Peer: `@handijitcom/app-kit` `^7.3.0`, whose `TableCard` fills the page.
+
 ## [1.4.0] - 2026-12-22
 
 The part of the service engine's Raporlar that every engine needs: an engine now writes its

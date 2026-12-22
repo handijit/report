@@ -84,6 +84,28 @@ describe("ReportView", () => {
     expect(await violationsInBothThemes()).toEqual([]);
   });
 
+  test("is one card: the filters in its band, the table under them", async () => {
+    const { unmount } = render(<View />);
+    await screen.findByText("Çay");
+    const card = document.querySelector(".hd-card--table") as HTMLElement;
+    // It fills the page, so the table scrolls inside the card and its foot stays in sight.
+    expect(card.className).toContain("hd-card--fill");
+    expect(
+      card.querySelector(".hd-card__head .hd-report-filters")
+    ).not.toBeNull();
+    expect(card.querySelector("[data-ui-flush] > .hd-table")).not.toBeNull();
+    expect(document.querySelectorAll(".hd-report-filters")).toHaveLength(1);
+    unmount();
+    // Nothing to filter or group by: no empty band over the table.
+    render(
+      <View
+        definition={defineReport({ ...DEMO, filters: [], groupings: [] })}
+      />
+    );
+    await screen.findByText("Çay");
+    expect(document.querySelector(".hd-card__head")).toBeNull();
+  });
+
   test("a report the user may not see says why; a required filter says what to enter first", async () => {
     const { unmount } = render(
       <View definition={defineReport({ ...DEMO, restricted: "boss" })} />
