@@ -348,6 +348,7 @@ const ReportView = ({
               align="end"
               trigger={
                 <Button
+                  type="button"
                   variant={UIVariant.GHOST}
                   size={UISize.SMALL}
                   startIcon={<LayoutThreeColumns aria-hidden />}
@@ -396,6 +397,7 @@ const ReportView = ({
               ]}
               trigger={
                 <Button
+                  type="button"
                   variant={UIVariant.SECONDARY}
                   size={UISize.SMALL}
                   startIcon={<Download aria-hidden />}
@@ -410,6 +412,7 @@ const ReportView = ({
           )}
           {onPrint !== undefined && (
             <Button
+              type="button"
               variant={UIVariant.SECONDARY}
               size={UISize.SMALL}
               startIcon={<Printer aria-hidden />}
@@ -432,6 +435,7 @@ const ReportView = ({
               action={
                 onCancel === undefined ? undefined : (
                   <Button
+                    type="button"
                     variant={UIVariant.SECONDARY}
                     size={UISize.SMALL}
                     onClick={onCancel}
@@ -466,6 +470,7 @@ const ReportView = ({
               tone="danger"
               action={
                 <Button
+                  type="button"
                   variant={UIVariant.SECONDARY}
                   size={UISize.SMALL}
                   onClick={pages.loadMore}

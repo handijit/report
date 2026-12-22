@@ -83,6 +83,7 @@ const OpenReport = ({
         : {
             actions: (
               <Button
+                type="button"
                 variant={UIVariant.SECONDARY}
                 size={UISize.SMALL}
                 onClick={onBack}
