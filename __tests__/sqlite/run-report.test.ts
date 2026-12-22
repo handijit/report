@@ -68,8 +68,24 @@ describe("runReport", () => {
     });
     expect(page.total).toBe(7);
     expect(page.totals).toEqual({
-      qty: { value: null, mixed: true, decimals: 3 },
-      value: { value: null, mixed: true },
+      qty: {
+        value: null,
+        mixed: true,
+        decimals: 3,
+        parts: [
+          { value: 450_000, unit: "adet", decimals: 0 },
+          { value: 230_000, unit: "kg", decimals: 3 },
+        ],
+      },
+      // Each currency and unit on its own, lira first.
+      value: {
+        value: null,
+        mixed: true,
+        parts: [
+          { value: 598_310, currency: "TRY" },
+          { value: 1_200, currency: "USD" },
+        ],
+      },
     });
     expect(page.next).toEqual({
       sort: "name",
@@ -351,7 +367,16 @@ describe("runReport", () => {
                 mixed: false,
                 currency: items[0]?.currency,
               }
-            : { value: null, mixed: true }
+            : {
+                value: null,
+                mixed: true,
+                parts: ["TRY", "USD"].map((currency) => ({
+                  value: items
+                    .filter((item) => item.currency === currency)
+                    .reduce((sum, item) => sum + item.value, 0),
+                  currency,
+                })),
+              }
         );
         const groups = allPages(worldDb, DEMO, {
           grouping: "warehouse",
@@ -426,6 +451,82 @@ describe("runReport", () => {
     });
   });
 
+  test("rows without a currency or a unit among those that have one", () => {
+    const [apple, tea] = [ITEMS[0]!, ITEMS[4]!];
+    const without = (value: number) =>
+      demoDatabase([
+        apple,
+        tea,
+        { ...apple, id: "9", value, currency: "" as "TRY", unit: "" as "kg" },
+      ]);
+    // Nothing to say of a zero in no currency; a unitless quantity has a total of its own.
+    expect(runReport(without(0), DEMO, {}, COST).totals).toEqual({
+      qty: {
+        value: null,
+        mixed: true,
+        decimals: 3,
+        parts: [
+          { value: 125_000, decimals: 3 },
+          { value: 135_000, unit: "kg", decimals: 3 },
+        ],
+      },
+      value: {
+        value: null,
+        mixed: true,
+        parts: [
+          { value: 140_000, currency: "TRY" },
+          { value: 1_200, currency: "USD" },
+        ],
+      },
+    });
+    // An amount in no currency cannot be told apart.
+    expect(runReport(without(5), DEMO, {}, COST).totals?.["value"]).toEqual({
+      value: null,
+      mixed: true,
+    });
+  });
+
+  test("a unit whose rows hold no quantity totals zero", () => {
+    const world = demoDatabase();
+    const empty = {
+      ...DEMO,
+      source: `SELECT id, name, unit, NULLIF(decimals, 0) AS decimals,
+        CASE unit WHEN 'kg' THEN qty END AS qty FROM demo_stock`,
+      columns: DEMO.columns.filter((column) => column.key === "qty"),
+      fields: [],
+      filters: [],
+      groupings: [],
+      defaultSort: undefined,
+      defaultGrouping: undefined,
+    } as unknown as ReportDefinition;
+    expect(runReport(world, empty).totals?.["qty"]?.parts).toEqual([
+      { value: 0, unit: "adet" },
+      { value: 230_000, unit: "kg", decimals: 3 },
+    ]);
+  });
+
+  test("fixed decimals of a quantity split by its unit", () => {
+    const qty = {
+      key: "qty",
+      label: "Miktar",
+      kind: "quantity",
+      unit: { field: "unit" },
+      total: "sum",
+    } as const;
+    const plain = { ...DEMO, columns: [qty] };
+    const partsOf = (definition: ReportDefinition) =>
+      runReport(demoDatabase(), definition, { sort: null }).totals?.[
+        "qty"
+      ]?.parts?.map((part) => part.decimals);
+    expect(partsOf(plain as ReportDefinition)).toEqual([4, 4]);
+    expect(
+      partsOf({
+        ...plain,
+        columns: [{ ...qty, decimals: 2 }],
+      } as ReportDefinition)
+    ).toEqual([2, 2]);
+  });
+
   test("a sum past what is stored exactly is a refusal; a row past it breaks the contract", () => {
     const big = demoDatabase([
       { ...ITEMS[0]!, id: "1", value: Number.MAX_SAFE_INTEGER },
@@ -441,6 +542,15 @@ describe("runReport", () => {
       return "none";
     };
     expect(refusalOf(() => runReport(big, DEMO, {}, COST))).toBe(
+      "TOTAL_OVERFLOW"
+    );
+    // The whole fits, one currency's own sum does not.
+    const split = demoDatabase([
+      { ...ITEMS[0]!, id: "1", value: Number.MAX_SAFE_INTEGER },
+      { ...ITEMS[0]!, id: "2", value: 10 },
+      { ...ITEMS[4]!, id: "3", value: -20 },
+    ]);
+    expect(refusalOf(() => runReport(split, DEMO, {}, COST))).toBe(
       "TOTAL_OVERFLOW"
     );
     expect(

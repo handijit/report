@@ -259,6 +259,38 @@ const totalParts = (column: ReportColumn): string[] => {
   return parts;
 };
 
+/** The columns totalled per value of one companion field (a currency or a unit column). */
+type SplitTotals = {
+  /** The currency or unit field the totals are split by. */
+  readonly kind: string;
+  /** The totalled columns that carry it. */
+  readonly columns: readonly ReportColumn[];
+};
+
+/** The totals of some columns per currency or unit: a row per kind (`__kind`, "" for none). */
+const splitTotalsStatement = (
+  plan: ReportPlan,
+  timeZone: string,
+  { kind, columns }: SplitTotals
+): Statement => {
+  const source = sourceOf(plan);
+  const filters = filterTerms(plan, timeZone);
+  const field = `COALESCE(r.${quote(kind)}, '')`;
+  const parts = columns.flatMap((column) => {
+    const decimals = fieldOf(column.decimals);
+    return [
+      `SUM(r.${quote(column.key)}) AS ${quote(column.key)}`,
+      ...(decimals === null
+        ? []
+        : [`MAX(r.${quote(decimals)}) AS ${quote(`${column.key}__d`)}`]),
+    ];
+  });
+  return {
+    sql: `SELECT ${[`${field} AS ${quote("__kind")}`, ...parts].join(", ")} FROM (${source.sql}) AS r${whereOf(filters.terms)} GROUP BY ${field}`,
+    params: [...source.params, ...filters.params],
+  };
+};
+
 /** The count of matching rows (or groups) and the totals over every matching row. */
 const totalsStatements = (
   plan: ReportPlan,
@@ -286,5 +318,5 @@ const totalsStatements = (
   };
 };
 
-export type { Statement };
-export { pageStatement, totalsStatements };
+export type { SplitTotals, Statement };
+export { pageStatement, splitTotalsStatement, totalsStatements };

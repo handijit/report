@@ -41,8 +41,8 @@ type ReportRow = {
 
 /**
  * A column's total over every row the filter matches. When the rows are in more than one
- * currency or unit there is no total (`value` null, `mixed` true): kilograms and pieces, lira and
- * dollars are never added up.
+ * currency or unit there is no one total (`value` null, `mixed` true) but one per currency or
+ * unit (`parts`): kilograms and pieces, lira and dollars are never added up.
  */
 type ReportTotal = {
   /** The sum at the column's scale, or null when the rows mix currencies or units. */
@@ -54,6 +54,21 @@ type ReportTotal = {
   /** The unit of a quantity total. */
   readonly unit?: string;
   /** The decimals of a quantity total: the most any of its rows shows. */
+  readonly decimals?: number;
+  /**
+   * A mixed total's own totals, one per currency (lira first) or unit, by its code. Left out when
+   * rows without a currency hold an amount.
+   */
+  readonly parts?: readonly ReportTotalPart[];
+};
+
+/** The total of a column's rows in one currency or unit. */
+type ReportTotalPart = {
+  /** The sum at the column's scale. */
+  readonly value: number;
+  readonly currency?: string;
+  /** Left out for the rows that have no unit. */
+  readonly unit?: string;
   readonly decimals?: number;
 };
 
@@ -93,6 +108,7 @@ export type {
   ReportRequest,
   ReportRow,
   ReportTotal,
+  ReportTotalPart,
   ReportTotals,
   ReportValue,
 };

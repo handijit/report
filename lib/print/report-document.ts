@@ -3,7 +3,7 @@ import {
   alignOf,
   describeFilters,
   formatCell,
-  formatTotal,
+  formatTotalParts,
   REPORT_TEXTS,
   visibleColumns,
 } from "@handijitcom/report";
@@ -120,10 +120,10 @@ const toReportDocument = (
     ),
     foot: hasTotals
       ? columns.map((column, index) => {
-          const text = formatTotal(column, totals[column.key], {
+          const text = formatTotalParts(column, totals[column.key], {
             format,
             texts,
-          });
+          }).join("\n");
           return index === 0 && text === "" ? texts.values.total : text;
         })
       : null,

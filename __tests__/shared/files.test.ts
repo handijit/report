@@ -9,7 +9,11 @@ import {
   toReportTables,
   XLSX_MAX_ROWS,
 } from "../../lib/index";
-import type { ReportDefinition, ReportRow } from "../../lib/index";
+import type {
+  ReportDefinition,
+  ReportRow,
+  ReportTotals,
+} from "../../lib/index";
 import { writeReport, writeReportFile } from "../../lib/sheet";
 import type { ReportFileSystem } from "../../lib/sheet";
 import { DEMO } from "../support/demo";
@@ -224,6 +228,73 @@ describe("toReportTables", () => {
     expect(
       toReportTables(KINDS, rowsOf([ROW]), { format: "csv" })[0]?.rows
     ).toHaveLength(1);
+  });
+
+  test("totals in several currencies or units take a row each, named where they are read", () => {
+    const lira = { value: 123_456, currency: "TRY" };
+    const usd = { value: 1_050, currency: "USD" };
+    const mixed = { value: null, mixed: true };
+    const last = (
+      columns: ReportDefinition["columns"],
+      totals: ReportTotals,
+      count: number
+    ) =>
+      toReportTables(
+        defineReport({ ...KINDS, fields: ["cur", "unit"], columns }),
+        { pages: () => [[ROW]], totals },
+        { format: "csv" }
+      )[0]?.rows.slice(-count);
+    const text = { key: "text", label: "Metin", kind: "text" } as const;
+    const n = { key: "n", label: "n", kind: "integer", total: "sum" } as const;
+    const cur = { key: "cur", label: "Para", kind: "text" } as const;
+    const any = {
+      key: "any",
+      label: "Döviz",
+      kind: "money",
+      currency: { field: "cur" },
+      total: "sum",
+    } as const;
+    const qty = {
+      key: "qty",
+      label: "Miktar",
+      kind: "quantity",
+      unit: { field: "unit" },
+      total: "sum",
+    } as const;
+    const three = { value: 3, mixed: false };
+    // The currency column names the row; a total in no currency stands once.
+    expect(
+      last(
+        [text, n, cur, any],
+        { n: three, any: { ...mixed, parts: [lira, usd] } },
+        2
+      )
+    ).toEqual([
+      ["Toplam", 3, "TRY", 1234.56],
+      ["Toplam", null, "USD", 10.5],
+    ]);
+    // Without that column the first cell does; rows without a unit have none to name.
+    expect(
+      last(
+        [text, any, qty],
+        {
+          any: { ...mixed, parts: [lira, usd] },
+          qty: {
+            ...mixed,
+            parts: [
+              { value: 10_000 },
+              { value: 20_000, unit: "adet" },
+              { value: 30_000, unit: "kg" },
+            ],
+          },
+        },
+        3
+      )
+    ).toEqual([
+      ["Toplam (TRY)", 1234.56, 1],
+      ["Toplam (USD, adet)", 10.5, 2],
+      ["Toplam (kg)", null, 3],
+    ]);
   });
 
   test("Excel gets as many sheets as the rows need, each under its header; a CSV holds them all", () => {

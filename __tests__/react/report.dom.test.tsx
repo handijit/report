@@ -80,7 +80,8 @@ describe("ReportView", () => {
       screen.getByRole("grid", { name: "Stok durumu raporu" })
     ).toBeTruthy();
     expect(screen.getByText("CAY-1")).toBeTruthy();
-    expect(screen.getAllByText("Birimler karışık")).toHaveLength(2);
+    expect(screen.getByText("45 adet · 23 kg")).toBeTruthy();
+    expect(screen.getByText("5.983,10 TL · 12,00 USD")).toBeTruthy();
     expect(await violationsInBothThemes()).toEqual([]);
   });
 

@@ -222,10 +222,24 @@ describe("readConsolidatedReport", () => {
       { id: "c2", total: 4 },
       { id: "c3", total: 0 },
     ]);
-    // Kilograms and pieces, lira and dollars: never one total.
+    // Kilograms and pieces, lira and dollars: never one total, but one each across companies.
     expect(reading.totals).toEqual({
-      qty: { value: null, mixed: true },
-      value: { value: null, mixed: true },
+      qty: {
+        value: null,
+        mixed: true,
+        parts: [
+          { value: 450_000, unit: "adet", decimals: 0 },
+          { value: 230_000, unit: "kg", decimals: 3 },
+        ],
+      },
+      value: {
+        value: null,
+        mixed: true,
+        parts: [
+          { value: 598_310, currency: "TRY" },
+          { value: 1_200, currency: "USD" },
+        ],
+      },
     });
     // The consolidated definition writes the rows to a file with the company first.
     const csv = new TextDecoder().decode(
@@ -266,7 +280,7 @@ describe("readConsolidatedReport", () => {
         currency: "TRY",
       },
     });
-    // One company in dollars, the other in lira: no total.
+    // One company in dollars, the other in lira: a total each.
     const usd = ITEMS.filter((item) => item.currency === "USD");
     expect(
       readConsolidatedReport(
@@ -278,7 +292,20 @@ describe("readConsolidatedReport", () => {
         {},
         COST
       ).totals["value"]
-    ).toEqual({ value: null, mixed: true });
+    ).toEqual({
+      value: null,
+      mixed: true,
+      parts: [
+        {
+          value: kg.reduce((sum, item) => sum + item.value, 0),
+          currency: "TRY",
+        },
+        {
+          value: usd.reduce((sum, item) => sum + item.value, 0),
+          currency: "USD",
+        },
+      ],
+    });
   });
 
   test("a total past what JavaScript holds exactly across companies is a ReportError", () => {
@@ -297,12 +324,38 @@ describe("readConsolidatedReport", () => {
         {},
         COST
       );
-    expect(reading).toThrow(
-      expect.objectContaining({
-        code: "BLOCKED",
-        details: { reason: "TOTAL_OVERFLOW" },
-      }) as Error
+    const refusal = expect.objectContaining({
+      code: "BLOCKED",
+      details: { reason: "TOTAL_OVERFLOW" },
+    }) as Error;
+    expect(reading).toThrow(refusal);
+    // One currency's own sum over the companies overflows beside another.
+    const dollar = { ...ITEMS[4]!, id: "9" };
+    expect(() =>
+      readConsolidatedReport(
+        [
+          { id: "a", name: "A", db: demoDatabase([big("1"), dollar]) },
+          { id: "b", name: "B", db: demoDatabase([big("2")]) },
+        ],
+        DEMO,
+        {},
+        COST
+      )
+    ).toThrow(refusal);
+  });
+
+  test("a company whose own total cannot be split leaves the combined one mixed", () => {
+    const none = { ...ITEMS[0]!, id: "9", currency: "" as "TRY" };
+    const { totals } = readConsolidatedReport(
+      [
+        { id: "a", name: "A", db: demoDatabase([ITEMS[0]!, none]) },
+        { id: "b", name: "B", db: demoDatabase([ITEMS[4]!]) },
+      ],
+      DEMO,
+      {},
+      COST
     );
+    expect(totals["value"]).toEqual({ value: null, mixed: true });
   });
 
   test("no companies, only empty ones, and a company given twice", () => {

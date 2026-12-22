@@ -41,6 +41,7 @@ export {
   describeFilters,
   formatCell,
   formatTotal,
+  formatTotalParts,
 } from "./shared/format-values";
 export type { FilterState, FormatValueOptions } from "./shared/format-values";
 export {
@@ -126,6 +127,7 @@ export type {
   ReportRequest,
   ReportRow,
   ReportTotal,
+  ReportTotalPart,
   ReportTotals,
   ReportValue,
 } from "./types/request";

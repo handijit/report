@@ -31,7 +31,7 @@ const REPORT_TEMPLATE_SOURCE = [
   '<table class="hd-table">',
   '<thead><tr>{{#each columns as column}}<th{{#if column.end}} class="num"{{/if}}>{{column.label}}</th>{{/each}}</tr></thead>',
   `<tbody>{{#each rows as row}}<tr>{{#each row.cells as cell}}${CELL}{{/each}}</tr>{{/each}}</tbody>`,
-  '{{#if foot}}<tbody><tr>{{#each foot.cells as cell}}<td{{#if cell.end}} class="num"{{/if}}><strong>{{cell.text}}</strong></td>{{/each}}</tr></tbody>{{/if}}',
+  '{{#if foot}}<tbody><tr>{{#each foot.cells as cell}}<td{{#if cell.end}} class="num"{{/if}}>{{#each cell.lines as line}}<div><strong>{{line}}</strong></div>{{/each}}</td>{{/each}}</tr></tbody>{{/if}}',
   "</table>",
   '<div class="hd-summary"><p class="hd-note">{{remark}}</p><p class="hd-note">{{printedAt}}</p></div>',
   "{{#if company}}{{> footer}}{{/if}}",
@@ -60,6 +60,9 @@ type PrintCell = {
   readonly code: boolean;
 };
 
+/** A totals cell: a line per currency or unit; `text` holds them all. */
+type PrintFootCell = PrintCell & { readonly lines: readonly string[] };
+
 /** What the report layout reads (`reportTemplate`). */
 type ReportPrintData = {
   /** The letterhead's and footer's company, or null for the title alone. */
@@ -72,7 +75,7 @@ type ReportPrintData = {
   }[];
   readonly rows: readonly { readonly cells: readonly PrintCell[] }[];
   /** The totals row, or null when no column totals. */
-  readonly foot: { readonly cells: readonly PrintCell[] } | null;
+  readonly foot: { readonly cells: readonly PrintFootCell[] } | null;
   readonly remark: string;
   readonly printedAt: string;
 };
@@ -94,7 +97,15 @@ const reportPrintData = (document: ReportDocument): ReportPrintData => {
       end: column.align === "end",
     })),
     rows: document.rows.map((row) => ({ cells: cells(row) })),
-    foot: document.foot === null ? null : { cells: cells(document.foot) },
+    foot:
+      document.foot === null
+        ? null
+        : {
+            cells: cells(document.foot).map((cell) => ({
+              ...cell,
+              lines: cell.text.split("\n"),
+            })),
+          },
     remark: document.remark,
     printedAt: document.printedAt,
   };
@@ -137,7 +148,7 @@ const renderReportDocument = (
     ...(pageNumbers === undefined ? {} : { pageNumbers }),
   });
 
-export type { PrintCell, RenderReportOptions, ReportPrintData };
+export type { PrintCell, PrintFootCell, RenderReportOptions, ReportPrintData };
 export {
   renderReportDocument,
   REPORT_TEMPLATE_KEY,

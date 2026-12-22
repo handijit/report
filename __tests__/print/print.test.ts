@@ -74,8 +74,8 @@ describe("toReportDocument", () => {
       "Toplam",
       "",
       "",
-      "Birimler karışık",
-      "Birimler karışık",
+      "45 adet\n23 kg",
+      "5.983,10 TL\n12,00 USD",
       "",
     ]);
   });
@@ -213,6 +213,16 @@ describe("the printed report", () => {
     ).toThrow(TemplateError);
   });
 
+  test("prints a line per currency under a column that mixes them", () => {
+    const { html } = renderReportDocument(
+      { ...document, foot: ["Toplam", "", "", "", "10,00 TL\n5,00 USD"] },
+      { stylesheet: "" }
+    );
+    expect(html).toContain(
+      "<div><strong>10,00 TL</strong></div><div><strong>5,00 USD</strong></div>"
+    );
+  });
+
   test("its data: cells with their alignment and face", () => {
     const data = reportPrintData(document);
     expect(data.columns[3]).toEqual({ label: "Miktar", end: true });
@@ -223,6 +233,7 @@ describe("the printed report", () => {
     });
     expect(data.foot?.cells[3]).toEqual({
       text: "3 kg",
+      lines: ["3 kg"],
       end: true,
       code: false,
     });

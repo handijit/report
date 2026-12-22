@@ -16,7 +16,11 @@ import type {
   SourcelessReport,
   ReportValueKind,
 } from "../types/definition";
-import type { ReportTotal, ReportValue } from "../types/request";
+import type {
+  ReportTotal,
+  ReportTotalPart,
+  ReportValue,
+} from "../types/request";
 import { REPORT_TEXTS } from "./texts";
 import type { ReportTexts } from "./texts";
 
@@ -130,17 +134,12 @@ const formatCell = (
   }
 };
 
-/**
- * A column's total as text: in its currency or unit, or "Birimler karışık" when its rows mix
- * them (never a sum of lira and dollars). A column without a total is empty.
- */
-const formatTotal = (
+/** One currency's or unit's total as text. */
+const partText = (
   column: ReportColumn,
-  total: ReportTotal | undefined,
-  { format = DEFAULT_FORMAT, texts = REPORT_TEXTS }: FormatValueOptions = {}
+  total: ReportTotalPart,
+  format: Format
 ): string => {
-  if (total === undefined) return "";
-  if (total.value === null) return texts.values.mixed;
   switch (column.kind) {
     case "money":
       return format.formatMoney(asKurus(total.value), total.currency);
@@ -156,6 +155,31 @@ const formatTotal = (
       return format.formatScaled(total.value, 0);
   }
 };
+
+/**
+ * A column's total as texts: one in its currency or unit, or one per currency or unit when its
+ * rows mix them (never a sum of lira and dollars); "Birimler karışık" when they cannot be told
+ * apart. A column without a total has none.
+ */
+const formatTotalParts = (
+  column: ReportColumn,
+  total: ReportTotal | undefined,
+  { format = DEFAULT_FORMAT, texts = REPORT_TEXTS }: FormatValueOptions = {}
+): string[] => {
+  if (total === undefined) return [];
+  const { value, parts } = total;
+  if (value !== null) return [partText(column, { ...total, value }, format)];
+  return parts === undefined || parts.length === 0
+    ? [texts.values.mixed]
+    : parts.map((part) => partText(column, part, format));
+};
+
+/** A column's total on one line ("1.200,00 TL · 350,00 USD"); empty without a total. */
+const formatTotal = (
+  column: ReportColumn,
+  total: ReportTotal | undefined,
+  options: FormatValueOptions = {}
+): string => formatTotalParts(column, total, options).join(" · ");
 
 /** What `describeFilters` describes. */
 type FilterState = {
@@ -222,4 +246,4 @@ const describeFilters = (
 };
 
 export type { FilterState, FormatValueOptions };
-export { alignOf, describeFilters, formatCell, formatTotal };
+export { alignOf, describeFilters, formatCell, formatTotal, formatTotalParts };

@@ -11,11 +11,13 @@ import type {
   ReportRequest,
   ReportTexts,
   ReportTotal,
+  ReportTotalPart,
   ReportTotals,
 } from "@handijitcom/report";
 
 import { readReport } from "./run-report";
 import type { ReadOptions, ReportReading } from "./run-report";
+import { byKind, kindOf } from "./total-parts";
 
 /** One company file of a consolidated report, opened read-only by the program. */
 type CompanySource = {
@@ -44,6 +46,30 @@ type ConsolidatedReading = ReportReading & {
   readonly companies: readonly CompanyTotals[];
 };
 
+/** The companies' totals per currency or unit; null when one of them could not be split. */
+const combineParts = (
+  totals: readonly ReportTotal[],
+  texts: ReportTexts
+): ReportTotalPart[] | null => {
+  const combined = new Map<string, ReportTotalPart>();
+  for (const { value, mixed, parts, ...rest } of totals) {
+    if (mixed && parts === undefined) return null;
+    for (const part of parts ?? [{ value: value as number, ...rest }]) {
+      const same = combined.get(kindOf(part));
+      const sum = (same?.value ?? 0) + part.value;
+      if (!Number.isSafeInteger(sum))
+        throw reportError(texts, "TOTAL_OVERFLOW");
+      const decimals = Math.max(same?.decimals ?? 0, part.decimals ?? 0);
+      combined.set(kindOf(part), {
+        ...part,
+        value: sum,
+        ...(part.decimals === undefined ? {} : { decimals }),
+      });
+    }
+  }
+  return [...combined.values()].sort(byKind);
+};
+
 /** Totals of several companies: one currency or unit adds up, two never do. */
 const combineTotals = (
   readings: readonly CompanyTotals[],
@@ -64,7 +90,12 @@ const combineTotals = (
       currencies.size > 1 ||
       units.size > 1
     ) {
-      combined[key] = { value: null, mixed: true };
+      const own = combineParts(parts, texts);
+      combined[key] = {
+        value: null,
+        mixed: true,
+        ...(own === null ? {} : { parts: own }),
+      };
       continue;
     }
     const value = parts.reduce((sum, part) => sum + (part.value as number), 0);

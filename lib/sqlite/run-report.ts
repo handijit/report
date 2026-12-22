@@ -16,12 +16,18 @@ import type {
   ReportRow,
   ReportTexts,
   ReportTotal,
+  ReportTotalPart,
   ReportTotals,
   ReportValue,
 } from "@handijitcom/report";
 
-import { pageStatement, totalsStatements } from "./compile";
+import {
+  pageStatement,
+  splitTotalsStatement,
+  totalsStatements,
+} from "./compile";
 import type { Statement } from "./compile";
+import { byKind } from "./total-parts";
 
 /** Options of `runReport` and `readReport`. */
 type RunOptions = {
@@ -120,6 +126,37 @@ const isOverflow = (error: unknown): boolean => {
 const all = (db: SqlConnection, statement: Statement): RawRow[] =>
   db.prepare(statement.sql).all(...statement.params) as RawRow[];
 
+/**
+ * A mixed column's totals, one per currency or unit. An amount without a currency can be said in
+ * none: then there are no parts, and the total stays mixed.
+ */
+const partsOf = (
+  id: string,
+  column: ReportColumn,
+  rows: readonly RawRow[]
+): ReportTotalPart[] | null => {
+  const parts: ReportTotalPart[] = [];
+  for (const row of rows) {
+    const kind = String(row["__kind"]);
+    const value = (columnValue(id, column, row[column.key]) ?? 0) as number;
+    if (column.kind === "money") {
+      if (kind !== "") parts.push({ value, currency: kind });
+      else if (value !== 0) return null;
+      continue;
+    }
+    const decimals =
+      typeof column.decimals === "object"
+        ? row[`${column.key}__d`]
+        : (column.decimals ?? 4);
+    parts.push({
+      value,
+      ...(kind === "" ? {} : { unit: kind }),
+      ...(typeof decimals === "number" ? { decimals } : {}),
+    });
+  }
+  return parts.sort(byKind);
+};
+
 /** Reads the report's totals and its count; an overflow is a `ReportError`. */
 const readTotals = (
   db: SqlConnection,
@@ -128,19 +165,19 @@ const readTotals = (
   texts: ReportTexts
 ): { total: number; totals: ReportTotals } => {
   const statements = totalsStatements(plan, timeZone);
-  let row: RawRow;
-  let groups: RawRow | undefined;
-  try {
-    row = all(db, statements.totals)[0] as RawRow;
-    groups =
-      statements.groups === null
-        ? undefined
-        : (all(db, statements.groups)[0] as RawRow);
-  } catch (error) {
-    if (isOverflow(error)) throw reportError(texts, "TOTAL_OVERFLOW");
-    throw error;
-  }
+  const summed = (statement: Statement): RawRow[] => {
+    try {
+      return all(db, statement);
+    } catch (error) {
+      if (isOverflow(error)) throw reportError(texts, "TOTAL_OVERFLOW");
+      throw error;
+    }
+  };
+  const row = summed(statements.totals)[0] as RawRow;
+  const groups =
+    statements.groups === null ? undefined : summed(statements.groups)[0];
   const totals: Record<string, ReportTotal> = {};
+  const split = new Map<string, ReportColumn[]>();
   for (const column of plan.columns) {
     if (column.total !== "sum") continue;
     const sum = columnValue(plan.definition.id, column, row[column.key]);
@@ -148,6 +185,9 @@ const readTotals = (
     const distinct = row[`${column.key}__n`];
     const single = row[`${column.key}__v`];
     const mixed = typeof distinct === "number" && distinct > 1;
+    const kind = fieldOf(column.currency) ?? fieldOf(column.unit);
+    if (mixed && kind !== null)
+      split.set(kind, [...(split.get(kind) ?? []), column]);
     const total: {
       value: number | null;
       mixed: boolean;
@@ -179,6 +219,16 @@ const readTotals = (
       if (typeof decimals === "number") total.decimals = decimals;
     }
     totals[column.key] = total;
+  }
+  for (const [kind, columns] of split) {
+    const rows = summed(
+      splitTotalsStatement(plan, timeZone, { kind, columns })
+    );
+    for (const column of columns) {
+      const parts = partsOf(plan.definition.id, column, rows);
+      if (parts !== null)
+        totals[column.key] = { ...(totals[column.key] as ReportTotal), parts };
+    }
   }
   const count = (groups ?? row)["__count"];
   return { total: Number(count), totals };
@@ -241,7 +291,8 @@ const readRows = (
  * One page of a report, read in the data process over the program's connection: the filters
  * compare columns in SQL, pages continue from the last row's sort value and key (keyset paging:
  * page 500 costs what page 1 costs), and the first page also counts the rows and totals every
- * column that sums, over all of them, never adding up two currencies or two units. Columns the
+ * column that sums, over all of them, never adding up two currencies or two units: each has a
+ * total of its own (`ReportTotal.parts`). Columns the
  * user may not see are not read at all (`defineReport` and `planReport` refuse a definition
  * whose fields, companions, sort keys or filters would read one). A wrong request, and a sum
  * past what JavaScript holds exactly, is a `ReportError`.

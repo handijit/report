@@ -6,6 +6,17 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-22
+
+### Added
+
+- A total over several currencies or units is no longer only "Birimler karışık": `ReportTotal.parts`
+  (`ReportTotalPart`) holds one total per currency (lira first) or unit, over one company and over
+  several. The screen writes them on one line ("1.200,00 TL · 350,00 USD"), the printout a line
+  each, a file a row each, named in its currency column or as "Toplam (USD)". `value` stays null
+  and `mixed` true, and lira and dollars are still never added up.
+- `formatTotalParts`: a total's texts, one per currency or unit; `PrintFootCell.lines`.
+
 ## [1.5.0] - 2026-12-22
 
 ### Changed

@@ -28,8 +28,9 @@ report registry and the Reports screen; reports R01 … with Excel and PDF).
   `OFFSET`: page 500 costs what page 1 costs, and a page never repeats or skips a row. Empty
   values sort last, ties break by the row key.
 - **Totals that never lie.** Each total is summed in SQL over every row the filter matches, in
-  the column's scale. Rows in two currencies or two units have no total (`mixed: true`, shown
-  as "Birimler karışık"); a grouping splits its groups by currency and unit. A sum past what
+  the column's scale. Rows in two currencies or two units are never added up: each has a total
+  of its own (`parts`; "1.200,00 TL · 350,00 USD" on screen, a line each in print, a row each in
+  a file). Only amounts without a currency leave "Birimler karışık"; a grouping splits its groups by currency and unit. A sum past what
   JavaScript holds exactly, in the totals or in a group, is a `ReportError`
   (`TOTAL_OVERFLOW`), never a rounded number.
 - **On ORTAK's rules.** Values are scaled integers (ORTAK §4: `Kurus`, `Qty4`, `Price4`, `Rate6`,
@@ -546,8 +547,8 @@ a cancel button (`onCancel`).
   Whose permissions a run reads with is the owner's (`ownerUserId`); the program grants them.
 - **Report jobs.** One statement is never cut: the count and totals are one, each page is at
   most `pageSize` rows. A finished job keeps its progress, never its rows.
-- **Consolidated totals.** A company without rows adds nothing; two currencies or units, or a
-  company whose own total is mixed, make the combined total mixed; a sum past what JavaScript
+- **Consolidated totals.** A company without rows adds nothing; two currencies or units
+  have a total each across the companies; a sum past what JavaScript
   holds exactly is `TOTAL_OVERFLOW`.
 - **Files.** Text columns stay text (leading zeros survive); a percentage is its fraction with
   a percent format; an instant is the wall clock of the company's zone; the totals row shows

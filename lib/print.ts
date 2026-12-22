@@ -8,6 +8,7 @@ export {
 } from "./print/render-report-document";
 export type {
   PrintCell,
+  PrintFootCell,
   RenderReportOptions,
   ReportPrintData,
 } from "./print/render-report-document";

@@ -36,6 +36,7 @@ const SURFACE = {
     "fieldOf",
     "formatCell",
     "formatTotal",
+    "formatTotalParts",
     "initialValues",
     "isGranted",
     "isReportError",

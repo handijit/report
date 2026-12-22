@@ -43,7 +43,7 @@ const REPORT_TEXTS = {
     no: "Hayır",
     /** The totals row's first cell. */
     total: "Toplam",
-    /** A total over rows in more than one currency or unit. */
+    /** A total over rows in more than one currency or unit that cannot be told apart. */
     mixed: "Birimler karışık",
     /** A period with one end open. */
     open: "…",

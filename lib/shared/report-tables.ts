@@ -14,6 +14,7 @@ import type { ReportColumn, ReportDefinition } from "../types/definition";
 import type {
   ReportRow,
   ReportTotal,
+  ReportTotalPart,
   ReportTotals,
   ReportValue,
 } from "../types/request";
@@ -144,6 +145,12 @@ const numberCell = (
   }
 };
 
+/** What a total is in: its currency or its unit, or null. */
+const kindOf = ({
+  currency,
+  unit,
+}: ReportTotal | ReportTotalPart): string | null => currency ?? unit ?? null;
+
 /** A row's cell: lira as lira, a percentage as its fraction, a day as a date, text as text. */
 const cellOf = (
   column: ReportColumn,
@@ -172,35 +179,53 @@ const cellOf = (
   );
 };
 
-/** The totals row: each total as a number, a unit or currency column showing its one value. */
-const totalsRow = (
+/**
+ * The totals rows: each total as a number, a unit or currency column showing its value. Totals
+ * over several currencies or units take a row per currency or unit; where the file has no column
+ * to name it, the row's first cell does ("Toplam (USD)").
+ */
+const totalsRows = (
   columns: readonly ReportColumn[],
   totals: ReportTotals,
   texts: ReportTexts
-): CellValue[] | null => {
+): CellValue[][] => {
   const totalled = columns.filter((column) => totals[column.key] !== undefined);
-  if (totalled.length === 0) return null;
-  /** The currency or unit a companion column shows: one value across every total using it. */
-  const companion = new Map<string, string | null>();
+  if (totalled.length === 0) return [];
+  const own = new Set(columns.map((column) => column.key));
+  /** The currencies or units a companion field's totals are in, a row each. */
+  const kinds = new Map<string, (string | null)[]>();
   for (const column of totalled) {
     const total = totals[column.key] as ReportTotal;
     const field = fieldOf(column.currency) ?? fieldOf(column.unit);
     if (field === null) continue;
-    const shown = total.currency ?? total.unit ?? null;
-    companion.set(
+    const shown = (total.parts ?? [total]).map(kindOf);
+    const known = kinds.get(field);
+    kinds.set(
       field,
-      companion.has(field) && companion.get(field) !== shown ? null : shown
+      known === undefined || known.join("\n") === shown.join("\n")
+        ? shown
+        : [null]
     );
   }
-  return columns.map((column, index) => {
-    const total = totals[column.key];
-    if (total === undefined) {
-      if (companion.has(column.key)) return companion.get(column.key) ?? null;
-      return index === 0 ? texts.values.total : null;
-    }
-    return total.value === null
-      ? null
-      : numberCell(column, total.value, total.currency);
+  const count = Math.max(1, ...[...kinds.values()].map((each) => each.length));
+  return Array.from({ length: count }, (_, at) => {
+    const unnamed = [...kinds]
+      .filter(([field, each]) => each.length > 1 && !own.has(field))
+      .map(([, each]) => each[at])
+      .filter((kind) => typeof kind === "string");
+    const label =
+      unnamed.length === 0
+        ? texts.values.total
+        : `${texts.values.total} (${unnamed.join(", ")})`;
+    return columns.map((column, index) => {
+      const total = totals[column.key];
+      if (total === undefined)
+        return kinds.get(column.key)?.[at] ?? (index === 0 ? label : null);
+      const part = total.parts?.[at] ?? (at === 0 ? total : undefined);
+      return part === undefined || part.value === null
+        ? null
+        : numberCell(column, part.value, part.currency);
+    });
   });
 };
 
@@ -210,7 +235,7 @@ const sheetName = (title: string, suffix: string): string =>
 
 /**
  * A report as the tables of a file (`exportTables` of `@handijitcom/data/sheet` writes them):
- * every row, read page by page, the user's columns, the totals row last. Numbers are real
+ * every row, read page by page, the user's columns, the totals last (a row per currency or unit). Numbers are real
  * numbers from the exact decimal text, never text. Excel gets as many sheets as the rows need,
  * each with its header ("Stok değeri (1)", "(2)" …), instead of dropping what one sheet cannot
  * hold; a CSV holds every row.
@@ -258,8 +283,8 @@ const toReportTables = (
       rows.push(
         columns.map((column) => cellOf(column, row.values, texts, timeZone))
       );
-  const totals = totalsRow(columns, source.totals ?? {}, texts);
-  if (totals !== null && rows.length > 0) rows.push(totals);
+  if (rows.length > 0)
+    rows.push(...totalsRows(columns, source.totals ?? {}, texts));
 
   const perSheet = maxSheetRows - 1;
   if (format === "csv" || rows.length <= perSheet)
