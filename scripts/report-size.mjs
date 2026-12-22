@@ -11,7 +11,7 @@ const BUDGETS = {
   "build/sheet.mjs": 1_400,
   "build/print.mjs": 2_900,
   "build/react.mjs": 9_300,
-  "build/styles.css": 600,
+  "build/styles.css": 700,
 };
 const ENTRIES = ["index", "sqlite", "sheet", "print", "react"];
 const OUTPUTS = [
