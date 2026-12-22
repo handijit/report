@@ -157,12 +157,16 @@ const partsOf = (
   return parts.sort(byKind);
 };
 
-/** Reads the report's totals and its count; an overflow is a `ReportError`. */
+/**
+ * Reads the report's totals and its count; an overflow is a `ReportError`. `read` is how many
+ * groups the first page held when it held them all: they are not grouped again to be counted.
+ */
 const readTotals = (
   db: SqlConnection,
   plan: ReportPlan,
   timeZone: string,
-  texts: ReportTexts
+  texts: ReportTexts,
+  read: number | null = null
 ): { total: number; totals: ReportTotals } => {
   const statements = totalsStatements(plan, timeZone);
   const summed = (statement: Statement): RawRow[] => {
@@ -175,7 +179,11 @@ const readTotals = (
   };
   const row = summed(statements.totals)[0] as RawRow;
   const groups =
-    statements.groups === null ? undefined : summed(statements.groups)[0];
+    statements.groups === null
+      ? undefined
+      : read === null
+        ? summed(statements.groups)[0]
+        : { __count: read };
   const totals: Record<string, ReportTotal> = {};
   const split = new Map<string, ReportColumn[]>();
   for (const column of plan.columns) {
@@ -310,7 +318,8 @@ const runReport = (
   const plan = planReport(definition, request, { granted, texts });
   const page = readRows(db, plan, timeZone, texts);
   if (plan.cursor !== null) return page;
-  return { ...page, ...readTotals(db, plan, timeZone, texts) };
+  const read = page.next === null ? page.rows.length : null;
+  return { ...page, ...readTotals(db, plan, timeZone, texts, read) };
 };
 
 /** Options of `readReport`. */

@@ -6,6 +6,13 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.6.4] - 2026-12-22
+
+### Changed
+
+- A grouped report whose groups all fit on the first page is read twice, not three times: the groups
+  are not made again to be counted.
+
 ## [1.6.3] - 2026-12-22
 
 ### Fixed

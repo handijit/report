@@ -229,6 +229,34 @@ describe("runReport", () => {
     ]);
   });
 
+  test("groups that all came on the first page are not grouped again to be counted", () => {
+    const read = (limit: number) => {
+      const prepared: string[] = [];
+      const counting = {
+        prepare: (sql: string) => {
+          prepared.push(sql);
+          return db.prepare(sql);
+        },
+      } as unknown as DatabaseSync;
+      const { total } = runReport(
+        counting,
+        DEMO,
+        { grouping: "warehouse", limit },
+        COST
+      );
+      return {
+        total,
+        counts: prepared.filter((sql) =>
+          /^SELECT COUNT\(\*\) AS "__count" FROM \(SELECT.*\) AS g$/s.test(sql)
+        ).length,
+      };
+    };
+    const whole = read(50);
+    expect(whole.counts).toBe(0);
+    expect(read(1)).toEqual({ total: whole.total, counts: 1 });
+    expect(read(whole.total as number)).toEqual(whole);
+  });
+
   test("a grouping by a column with a sort key of its own; a companion that is a column itself", () => {
     const byName = defineReport({
       ...DEMO,
