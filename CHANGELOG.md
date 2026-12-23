@@ -6,6 +6,13 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.7.1] - 2026-12-23
+
+### Fixed
+
+- A printout's row count and print time stand on one line under the table; the time stood higher
+  than the count.
+
 ## [1.7.0] - 2026-12-23
 
 ### Added
