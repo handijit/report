@@ -431,6 +431,31 @@ describe("formatting", () => {
     ).toBe("14.11.2026 22:30");
   });
 
+  test("a price column with decimals writes every row with as many, and drops none", () => {
+    const of = (v: number, more: Partial<ReportColumn> = {}) =>
+      cell({ kind: "price", currency: "TRY", decimals: 4, ...more }, { v });
+    expect([
+      of(577_000),
+      of(1_138_974),
+      of(351),
+      of(1_138_974, { decimals: 2 }),
+      cell({ kind: "price", decimals: 3 }, { v: 5_000 }),
+    ]).toEqual([
+      "57,7000 TL",
+      "113,8974 TL",
+      "0,0351 TL",
+      "113,8974 TL",
+      "0,500",
+    ]);
+    expect(
+      formatCell(
+        column({ kind: "price", currency: "TRY", decimals: 4 }),
+        { v: 577_000 },
+        { format: createFormat({ liraSign: true }) }
+      )
+    ).toBe("₺57,7000");
+  });
+
   test("a total in its currency or unit, or mixed units in words", () => {
     expect([
       formatTotal(column({ kind: "money" }), undefined),

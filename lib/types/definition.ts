@@ -39,7 +39,11 @@ type ReportColumn = {
   readonly kind: ReportValueKind;
   /** `money` and `price`: the currency, fixed (`"TRY"`) or from a column; default `TRY`. */
   readonly currency?: string | FieldRef;
-  /** `quantity`: the decimals the unit shows (0–4), fixed or from a column; default 4. */
+  /**
+   * `quantity`: the decimals the unit shows (0–4), fixed or from a column; default 4. `price`: the
+   * fewest decimals written (2–4; default 2), so with 4 every row of the column has the same; a
+   * digit is never dropped.
+   */
   readonly decimals?: number | FieldRef;
   /** `quantity`: the unit symbol written after the number, fixed or from a column. */
   readonly unit?: string | FieldRef;

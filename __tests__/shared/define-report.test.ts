@@ -38,6 +38,11 @@ const withFilter = (filter: Record<string, unknown>): ReportDefinition =>
   }) as unknown as ReportDefinition;
 
 describe("defineReport", () => {
+  test.each([2, 3, 4])("a price column takes %d decimals", (decimals) => {
+    const definition = withColumn({ kind: "price", decimals });
+    expect(defineReport(definition as never)).toBeDefined();
+  });
+
   test("returns a definition unchanged", () => {
     expect(defineReport(DEMO)).toBe(DEMO);
     const full = defineReport({
@@ -145,7 +150,11 @@ describe("defineReport", () => {
       ],
       [
         withColumn({ kind: "text", decimals: 2 }),
-        "only a quantity column has decimals",
+        "only a quantity or price column has decimals",
+      ],
+      [
+        withColumn({ kind: "price", decimals: 1 }),
+        "a price's decimals are 2 to 4",
       ],
       [withColumn({ kind: "quantity", decimals: 5 }), "decimals are 0 to 4"],
       [

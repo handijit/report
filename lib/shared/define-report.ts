@@ -115,8 +115,11 @@ const checkColumn = (id: string, column: ReportColumn): void => {
       fail(id, `${at}: the currency is a code ("TRY") or { field }`);
   }
   if (decimals !== undefined) {
-    if (column.kind !== "quantity")
-      fail(id, `${at}: only a quantity column has decimals`);
+    if (column.kind === "price") {
+      if (decimals !== 2 && decimals !== 3 && decimals !== 4)
+        fail(id, `${at}: a price's decimals are 2 to 4`);
+    } else if (column.kind !== "quantity")
+      fail(id, `${at}: only a quantity or price column has decimals`);
     if (
       !(
         Number.isInteger(decimals) &&

@@ -114,11 +114,18 @@ const formatCell = (
         decimalsOf(column.decimals, values),
         textSetting(column.unit, values)
       );
-    case "price":
-      return format.formatPrice(
-        asPrice4(value),
-        textSetting(column.currency, values)
-      );
+    case "price": {
+      const currency = textSetting(column.currency, values);
+      if (typeof column.decimals !== "number")
+        return format.formatPrice(asPrice4(value), currency);
+      const figure = format.formatScaled(value, 4, {
+        minDecimals: column.decimals,
+      });
+      // The currency is written where and as the program's own formatter writes it.
+      return format
+        .formatPrice(asPrice4(value), currency)
+        .replace(format.formatPrice(asPrice4(value)), figure);
+    }
     case "rate":
       return format.formatRate(asRate6(value));
     case "pct":

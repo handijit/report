@@ -6,6 +6,13 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-23
+
+### Added
+
+- `decimals` on a `price` column: the fewest decimals written (2–4), so with 4 a column of unit costs
+  has the same everywhere (57,7000 and 113,8974). No digit is dropped; without it nothing changes.
+
 ## [1.7.1] - 2026-12-23
 
 ### Fixed
