@@ -60,6 +60,8 @@ type ReportColumn = {
   readonly only?: "screen" | "file";
   /** Left out until the user picks it in the column chooser. */
   readonly hidden?: boolean;
+  /** A number below zero is no bad news here (a change in weight): it keeps its sign, not a colour. */
+  readonly neutral?: boolean;
   /** The width in a spreadsheet, in characters; the screen derives its own. */
   readonly width?: number;
 };

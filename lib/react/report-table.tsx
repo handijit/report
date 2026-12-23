@@ -93,8 +93,8 @@ const trackOf = (column: ReportColumn): string => {
 /**
  * A report's rows on app-kit's `VirtualTable`: only the visible rows exist, the next page loads
  * near the end, headers sort where the column allows, and the footer carries the totals.
- * Numbers line up at the end, codes are monospace, negative numbers are marked, empty cells
- * show the empty mark.
+ * Numbers line up at the end, codes are monospace, negative numbers are marked unless the
+ * column is `neutral`, empty cells show the empty mark.
  */
 const ReportTable = ({
   label,
@@ -136,6 +136,7 @@ const ReportTable = ({
           if (
             typeof value === "number" &&
             value < 0 &&
+            column.neutral !== true &&
             alignOf(column) === "end"
           )
             return <span className="hd-report__negative">{text}</span>;

@@ -799,6 +799,27 @@ describe("ReportFilterBar", () => {
 });
 
 describe("ReportTable", () => {
+  test("a neutral column keeps the sign and drops the colour, the others stay as they are", () => {
+    const { container } = render(
+      <AppKitProvider>
+        <ReportTable
+          label="Tablo"
+          columns={[
+            { key: "change", label: "Değişim", kind: "integer", neutral: true },
+            { key: "n", label: "Adet", kind: "integer" },
+          ]}
+          rows={[{ key: "1", values: { change: -48, n: -2 } }]}
+        />
+      </AppKitProvider>
+    );
+    expect(screen.getByText("-48")).toBeTruthy();
+    expect(
+      [...container.querySelectorAll(".hd-report__negative")].map(
+        ({ textContent }) => textContent
+      )
+    ).toEqual(["-2"]);
+  });
+
   test("cells: the empty mark, codes, negative numbers and the program's own", () => {
     const columns = [
       { key: "code", label: "Kod", kind: "code" as const },
