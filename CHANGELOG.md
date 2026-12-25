@@ -6,6 +6,14 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.8.1] - 2026-12-26
+
+### Fixed
+
+- A page is read in the order of the source's index when its sort column has one: the first page of
+  a period of 46,000 rows took 0.9 s and takes 7 ms. Empty values are still last, both ways, and
+  the rows and their order are the same.
+
 ## [1.8.0] - 2026-12-23
 
 ### Added

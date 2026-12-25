@@ -129,6 +129,8 @@ const whereOf = (terms: readonly string[]): string =>
 /**
  * The page's order and where it starts after `cursor`: empty sort values last, ties broken by
  * the row key, always ascending, so the order is total and a page never repeats or skips a row.
+ * The sort value stands bare in the ORDER BY: SQLite reads an index in order for a column, never
+ * for an expression such as `x IS NULL`. A descending order has the empty ones last by itself.
  */
 const orderAndKeyset = (
   plan: ReportPlan,
@@ -137,9 +139,9 @@ const orderAndKeyset = (
 ): { order: string; terms: string[]; params: ReportParam[] } => {
   const sort = `${alias}.${quote(plan.sort.field)}`;
   const key = `${alias}.${quote(keyField)}`;
-  const direction = plan.sort.direction === "asc" ? "ASC" : "DESC";
+  const direction = plan.sort.direction === "asc" ? "ASC NULLS LAST" : "DESC";
   const after = plan.sort.direction === "asc" ? ">" : "<";
-  const order = ` ORDER BY (${sort} IS NULL), ${sort} ${direction}, ${key} ASC`;
+  const order = ` ORDER BY ${sort} ${direction}, ${key} ASC`;
   const cursor: ReportCursor | null = plan.cursor;
   if (cursor === null) return { order, terms: [], params: [] };
   if (cursor.value === null)
