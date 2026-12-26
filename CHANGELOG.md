@@ -6,6 +6,15 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.8.2] - 2026-12-26
+
+### Fixed
+
+- The first page of a grouped report reads its rows once: the page, the totals and the count of the
+  groups came from three readings of the same rows, and a report of every day of 730,000 rows took
+  1.2 s where it takes 0.6 s. The page is the same. A column with a lowest or highest value, or with
+  decimals the row names, keeps the separate readings.
+
 ## [1.8.1] - 2026-12-26
 
 ### Fixed

@@ -206,9 +206,14 @@ const pageStatement = (plan: ReportPlan, timeZone: string): Statement => {
 /**
  * The grouped rows: the grouping's columns, the currencies and units of what is added up (so
  * lira and dollars, kilograms and pieces form groups of their own), the sort key, each other
- * column by its aggregate, the most decimals any row shows, and the group's key.
+ * column by its aggregate, the most decimals any row shows, the group's key and what else is
+ * asked of each group.
  */
-const groupedSelect = (plan: ReportPlan, fromWhere: string): string => {
+const groupedSelect = (
+  plan: ReportPlan,
+  fromWhere: string,
+  more: readonly string[] = []
+): string => {
   const grouping = plan.grouping as NonNullable<ReportPlan["grouping"]>;
   const groupFields = new Set<string>();
   const combined = new Map<string, string>();
@@ -242,6 +247,7 @@ const groupedSelect = (plan: ReportPlan, fromWhere: string): string => {
       ([field, expression]) => `${expression} AS ${quote(field)}`
     ),
     `json_array(${groups.join(", ")}) AS ${quote(GROUP_KEY)}`,
+    ...more,
   ];
   return `SELECT ${select.join(", ")} ${fromWhere} GROUP BY ${groups.join(", ")}`;
 };
@@ -293,6 +299,88 @@ const splitTotalsStatement = (
   };
 };
 
+/**
+ * Whether the groups say the report's totals: every column a group combines is added up, so the sum
+ * of the groups' sums is the sum of the rows. A grouped column that is totalled itself, a `min` or a
+ * `max`, decimals read from the rows and a column shown for another keep the totals' own reading.
+ */
+const isGroupTotalled = ({ columns, grouping }: ReportPlan): boolean => {
+  if (grouping === null) return false;
+  const served = new Set(columns.flatMap(companionFields));
+  return columns.every(({ aggregate = "sum", decimals, key, total }) =>
+    grouping.columns.includes(key)
+      ? total === undefined
+      : aggregate === "sum" && typeof decimals !== "object" && !served.has(key)
+  );
+};
+
+/** The lowest and highest currency or unit of the rows, as `totalParts` compares them. */
+const LOWEST = "__lo";
+const HIGHEST = "__hi";
+
+/** The currency and unit fields the totalled columns are said in. */
+const kindFields = (plan: ReportPlan): string[] => [
+  ...new Set(
+    plan.columns.flatMap((column) => {
+      const kind =
+        column.total === "sum"
+          ? (fieldOf(column.currency) ?? fieldOf(column.unit))
+          : null;
+      return kind === null ? [] : [kind];
+    })
+  ),
+];
+
+/**
+ * The first page of a grouped report with what `totalsStatements` would answer beside each row: the
+ * rows are read and grouped once, not once for the page, once for the totals and once to count the
+ * groups. For a plan `isGroupTotalled` allows.
+ */
+const totalledPageStatement = (
+  plan: ReportPlan,
+  timeZone: string
+): Statement => {
+  const source = sourceOf(plan);
+  const filters = filterTerms(plan, timeZone);
+  const kinds = kindFields(plan);
+  const groups = groupedSelect(
+    plan,
+    `FROM (${source.sql}) AS r${whereOf(filters.terms)}`,
+    kinds.flatMap((kind) => {
+      const field = `COALESCE(r.${quote(kind)}, '')`;
+      return [
+        `MIN(${field}) AS ${quote(`${kind}${LOWEST}`)}`,
+        `MAX(${field}) AS ${quote(`${kind}${HIGHEST}`)}`,
+      ];
+    })
+  );
+  const over = (call: string, name: string): string =>
+    `${call} OVER () AS ${quote(name)}`;
+  const totals = [
+    over("COUNT(*)", TOTAL.count),
+    ...plan.columns
+      .filter((column) => column.total === "sum")
+      .map(({ key }) => over(`SUM(g.${quote(key)})`, TOTAL.sum(key))),
+    ...kinds.flatMap((kind) => [
+      over(`MIN(g.${quote(`${kind}${LOWEST}`)})`, TOTAL.lowest(kind)),
+      over(`MAX(g.${quote(`${kind}${HIGHEST}`)})`, TOTAL.highest(kind)),
+    ]),
+  ];
+  const { order } = orderAndKeyset(plan, "g", GROUP_KEY);
+  return {
+    sql: `SELECT g.*, ${totals.join(", ")} FROM (${groups}) AS g${order} LIMIT ?`,
+    params: [...source.params, ...filters.params, plan.limit + 1],
+  };
+};
+
+/** The names `totalledPageStatement` gives the totals beside a row's own values. */
+const TOTAL = {
+  count: "__groups",
+  sum: (key: string) => `${key}__t`,
+  lowest: (kind: string) => `${kind}__tlo`,
+  highest: (kind: string) => `${kind}__thi`,
+} as const;
+
 /** The count of matching rows (or groups) and the totals over every matching row. */
 const totalsStatements = (
   plan: ReportPlan,
@@ -321,4 +409,11 @@ const totalsStatements = (
 };
 
 export type { SplitTotals, Statement };
-export { pageStatement, splitTotalsStatement, totalsStatements };
+export {
+  isGroupTotalled,
+  pageStatement,
+  splitTotalsStatement,
+  TOTAL,
+  totalledPageStatement,
+  totalsStatements,
+};

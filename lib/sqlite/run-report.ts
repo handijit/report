@@ -22,8 +22,11 @@ import type {
 } from "@handijitcom/report";
 
 import {
+  isGroupTotalled,
   pageStatement,
   splitTotalsStatement,
+  TOTAL,
+  totalledPageStatement,
   totalsStatements,
 } from "./compile";
 import type { Statement } from "./compile";
@@ -158,15 +161,59 @@ const partsOf = (
 };
 
 /**
+ * The first page of a grouped report, its totals beside every row. Null where the page and the
+ * totals are read each for itself: for a later page, for a plan whose groups do not say the totals,
+ * and for a sum past what SQLite or JavaScript holds, whose refusal the separate readings give.
+ */
+const readTotalled = (
+  db: SqlConnection,
+  plan: ReportPlan,
+  timeZone: string
+): RawRow[] | null => {
+  if (plan.cursor !== null || !isGroupTotalled(plan)) return null;
+  try {
+    return all(db, totalledPageStatement(plan, timeZone));
+  } catch (error) {
+    if (isOverflow(error)) return null;
+    throw error;
+  }
+};
+
+/** The answer of the totals' own statement, as the rows of `readTotalled` carry it. */
+const carriedTotals = (
+  plan: ReportPlan,
+  [first = {}]: readonly RawRow[]
+): RawRow => {
+  const row: RawRow = { __count: first[TOTAL.count] ?? 0 };
+  for (const { currency, key, total, unit } of plan.columns) {
+    if (total !== "sum") continue;
+    row[key] = first[TOTAL.sum(key)];
+    const kind = fieldOf(currency) ?? fieldOf(unit);
+    if (kind === null) continue;
+    const lowest = first[TOTAL.lowest(kind)];
+    // How many there are is asked only to tell none, one and more apart.
+    row[`${key}__n`] =
+      lowest === undefined ? 0 : lowest === first[TOTAL.highest(kind)] ? 1 : 2;
+    row[`${key}__v`] = lowest;
+  }
+  return row;
+};
+
+/**
  * Reads the report's totals and its count; an overflow is a `ReportError`. `read` is how many
  * groups the first page held when it held them all: they are not grouped again to be counted.
+ * `carried` is the answer the first page brought itself: only totals of several currencies or units
+ * are read then.
  */
 const readTotals = (
   db: SqlConnection,
   plan: ReportPlan,
   timeZone: string,
   texts: ReportTexts,
-  read: number | null = null
+  {
+    read = null,
+    carried = null,
+  }: { read?: number | null; carried?: RawRow | null } = {}
 ): { total: number; totals: ReportTotals } => {
   const statements = totalsStatements(plan, timeZone);
   const summed = (statement: Statement): RawRow[] => {
@@ -177,9 +224,9 @@ const readTotals = (
       throw error;
     }
   };
-  const row = summed(statements.totals)[0] as RawRow;
+  const row = carried ?? (summed(statements.totals)[0] as RawRow);
   const groups =
-    statements.groups === null
+    carried !== null || statements.groups === null
       ? undefined
       : read === null
         ? summed(statements.groups)[0]
@@ -245,18 +292,20 @@ const readTotals = (
 /**
  * Reads one page of rows (one more than asked, to know whether more follow). A group's sum past
  * what JavaScript holds exactly (or past SQLite's own integers) is a `ReportError`, as a total's
- * is; an ungrouped row holding such a value breaks the data contract and is a `TypeError`.
+ * is; an ungrouped row holding such a value breaks the data contract and is a `TypeError`. `given`
+ * is the page when it was read already.
  */
 const readRows = (
   db: SqlConnection,
   plan: ReportPlan,
   timeZone: string,
-  texts: ReportTexts
+  texts: ReportTexts,
+  given: readonly RawRow[] | null = null
 ): { rows: ReportRow[]; next: ReportPage["next"] } => {
   const id = plan.definition.id;
-  let raw: RawRow[];
+  let raw: readonly RawRow[];
   try {
-    raw = all(db, pageStatement(plan, timeZone));
+    raw = given ?? all(db, pageStatement(plan, timeZone));
   } catch (error) {
     if (!isOverflow(error)) throw error;
     if (plan.grouping !== null) throw reportError(texts, "TOTAL_OVERFLOW");
@@ -316,10 +365,15 @@ const runReport = (
   }: RunOptions = {}
 ): ReportPage => {
   const plan = planReport(definition, request, { granted, texts });
-  const page = readRows(db, plan, timeZone, texts);
+  const totalled = readTotalled(db, plan, timeZone);
+  const page = readRows(db, plan, timeZone, texts, totalled);
   if (plan.cursor !== null) return page;
   const read = page.next === null ? page.rows.length : null;
-  return { ...page, ...readTotals(db, plan, timeZone, texts, read) };
+  const carried = totalled === null ? null : carriedTotals(plan, totalled);
+  return {
+    ...page,
+    ...readTotals(db, plan, timeZone, texts, { read, carried }),
+  };
 };
 
 /** Options of `readReport`. */
