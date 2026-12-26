@@ -1,5 +1,6 @@
 import { DEFAULT_TIME_ZONE } from "@handijitcom/app-kit";
-import { instantToZonedTime } from "@handijitcom/date";
+
+import { createZoneDayReader } from "./zone-day";
 
 /** The part of a `node:sqlite` connection that takes SQL functions. */
 type FunctionConnection = {
@@ -20,10 +21,9 @@ const registerReportFunctions = (
   db: FunctionConnection,
   { timeZone = DEFAULT_TIME_ZONE }: { readonly timeZone?: string } = {}
 ): void => {
+  const dayOf = createZoneDayReader(timeZone);
   db.function("report_day", { deterministic: true }, (instant) =>
-    instant === null
-      ? null
-      : instantToZonedTime(Date.parse(String(instant)), { timeZone }).date
+    instant === null ? null : dayOf(Date.parse(String(instant)))
   );
 };
 

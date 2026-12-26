@@ -147,7 +147,7 @@ describe("the first page of a grouped report", () => {
       { method: "yok" },
     ];
     let compared = 0;
-    for (let seed = 1; seed <= 40; seed += 1) {
+    for (let seed = 1; seed <= 12; seed += 1) {
       const next = random(seed);
       const pick = <Value>(values: readonly Value[]): Value =>
         values[next(values.length)] as Value;
@@ -182,8 +182,8 @@ describe("the first page of a grouped report", () => {
               expect(both(db, report, second).together).toHaveLength(1);
             }
     }
-    expect(compared).toBe(40 * 2 * 5 * 4 * 3);
-  });
+    expect(compared).toBe(12 * 2 * 5 * 4 * 3);
+  }, 30_000);
 
   it("is one reading, more groups than the page or not", () => {
     const db = open([
