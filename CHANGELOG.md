@@ -6,6 +6,8 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-28
+
 ### Added
 
 - The quick periods `lastMonth` ("Geçen ay") and `lastYear` ("Geçen yıl"); "Tümünü göster" beside a narrowed period
