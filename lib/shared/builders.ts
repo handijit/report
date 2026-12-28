@@ -12,10 +12,10 @@ type ColumnOptions = Partial<Omit<ReportColumn, "key" | "label" | "kind">>;
 /** The quick periods of a report whose SQL reads the period: never all time. */
 const SOURCE_RANGES: readonly QuickRange[] = [
   "today",
-  "last7",
-  "last30",
   "month",
+  "lastMonth",
   "year",
+  "lastYear",
   "custom",
 ];
 

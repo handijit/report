@@ -33,6 +33,8 @@ const SURFACE = {
     "defineReport",
     "describeFilters",
     "exportFileName",
+    "reportPeriod",
+    "quickRangesOf",
     "fieldOf",
     "formatCell",
     "formatTotal",

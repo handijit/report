@@ -392,16 +392,16 @@ import { ReportScreen, ReportsPage } from "@handijitcom/report/react";
 
 ## Definitions
 
-| Part                                              | What it holds                                                                                                                                                                                                                                                                              |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `id`, `title`, `description`, `group`, `keywords` | The report's name and its place and words in the catalogue (`createReportRegistry`).                                                                                                                                                                                                       |
-| `source`                                          | One `SELECT`, or `(values) => ({ sql, params })` for a report that reads a filter itself ("as of" a day). A trailing `;` is dropped.                                                                                                                                                       |
-| `rowKey`                                          | The result column that tells rows apart: unique, never empty.                                                                                                                                                                                                                              |
-| `columns`                                         | `key` (the result column), `label`, `kind`, and by kind `currency`, `unit`, `decimals` (a quantity's; a price's fewest, 2–4), `scale`; `total: "sum"`, `aggregate`, `sort`, `restricted`, `only` (`screen` or `file`), `hidden`, `neutral` (a number below zero is not coloured), `width`. |
-| `fields`                                          | Result columns the rows carry beside the columns (ids to open, a state that tints).                                                                                                                                                                                                        |
-| `filters`                                         | `search` (folded words over a `searchText` column), `text` (whole or by its start, with `normalize`), `choice`, `dateRange` (days or instants, quick periods), `date`, `number`, `boolean`; each with `column`, `required`, `restricted`, a default.                                       |
-| `groupings`, `defaultGrouping`                    | The columns a group is made of; the others combine by `aggregate` (a total column sums).                                                                                                                                                                                                   |
-| `sort`                                            | The sort the report opens with.                                                                                                                                                                                                                                                            |
+| Part                                              | What it holds                                                                                                                                                                                                                                                                                                                                       |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`, `title`, `description`, `group`, `keywords` | The report's name and its place and words in the catalogue (`createReportRegistry`).                                                                                                                                                                                                                                                                |
+| `source`                                          | One `SELECT`, or `(values) => ({ sql, params })` for a report that reads a filter itself ("as of" a day). A trailing `;` is dropped.                                                                                                                                                                                                                |
+| `rowKey`                                          | The result column that tells rows apart: unique, never empty.                                                                                                                                                                                                                                                                                       |
+| `columns`                                         | `key` (the result column), `label`, `kind`, and by kind `currency`, `unit`, `decimals` (a quantity's; a price's fewest, 2–4), `scale`, `grouping` (an integer's; `false` writes a year "2024"); `total: "sum"`, `aggregate`, `sort`, `restricted`, `only` (`screen` or `file`), `hidden`, `neutral` (a number below zero is not coloured), `width`. |
+| `fields`                                          | Result columns the rows carry beside the columns (ids to open, a state that tints).                                                                                                                                                                                                                                                                 |
+| `filters`                                         | `search` (folded words over a `searchText` column), `text` (whole or by its start, with `normalize`), `choice`, `dateRange` (days or instants, quick periods), `date`, `number`, `boolean`; each with `column`, `required`, `restricted`, a default.                                                                                                |
+| `groupings`, `defaultGrouping`                    | The columns a group is made of; the others combine by `aggregate` (a total column sums).                                                                                                                                                                                                                                                            |
+| `sort`                                            | The sort the report opens with.                                                                                                                                                                                                                                                                                                                     |
 
 **Kinds.** `text`, `code`, `boolean`, `integer`, `money` (`Kurus` in its currency's minor unit,
 `currency` fixed or `{ field }`, default `TRY`), `quantity` (`Qty4`, `unit` and `decimals` fixed
@@ -446,30 +446,30 @@ chain) and written only through `@handijitcom/data`'s store:
 
 ### `@handijitcom/report` (pure)
 
-| Export                                                                                          | What it does                                                                                            |
-| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `reportColumn.{money, day, text, code, integer, count}`                                         | A column as most reports write it; `options` lays anything else over it.                                |
-| `reportFilter.{period, sourcePeriod, choice, account, asOf}`                                    | The filters every engine's reports share; `sourcePeriod` is the period the SQL reads itself.            |
-| `periodDays(values, key?)`                                                                      | That period's first and last day, for the source's parameters; one open end is that one day.            |
-| `labelSql(column, options)`                                                                     | SQL that writes each stored value's label.                                                              |
-| `localizeReport(definition, words)`                                                             | The program's word for each mark (`"{object}"`), in the texts and in the SQL's string literals.         |
-| `reportOutputItem(id, { request, columns }, format?)`, `REPORT_OUTPUT`                          | A report's screen as the program's `report` output, every row of it.                                    |
-| `defineReport(definition)`                                                                      | Checks a definition and returns it unchanged.                                                           |
-| `createReportRegistry(definitions, groups?)`                                                    | `list()`, `get(id)`, `catalogue(query, granted)` (folded search, ungranted reports left out).           |
-| `planReport(definition, request, { granted, texts })`                                           | A request checked against its definition and permissions; refusals are `ReportError`s naming the field. |
-| `initialValues(definition, today)`, `quickRangeDates(range, today)`, `DEFAULT_QUICK_RANGES`     | The values a report opens with; a quick period's days.                                                  |
-| `visibleColumns(definition, { target, granted, grouping, selected })`                           | The columns a user sees on screen or in a file.                                                         |
-| `formatCell(column, values, options)`, `formatTotal(column, total, options)`, `alignOf(column)` | Scale-aware text through app-kit's formatters.                                                          |
-| `describeFilters(definition, { values, grouping, options })`                                    | The filters in words for a printout.                                                                    |
-| `toReportTables(definition, { pages, totals }, options)`, `XLSX_MAX_ROWS`                       | A report as a file's tables, split into sheets for Excel.                                               |
-| `ReportError`, `isReportError`, `reportError`, `REPORT_ERROR_REVIVERS`, `REPORT_REFUSAL_CODES`  | Refusals that cross a process with their ORTAK §10 code and `details.reason`.                           |
-| `REPORT_TEXTS`                                                                                  | Every Turkish text.                                                                                     |
-| `checkPreset(definition, preset, { granted, texts })`                                           | A saved filter checked against its report and the user's permissions; returns what is kept.             |
-| `toPresetFilters(definition, values, today)`, `resolvePresetFilters(filters, today)`            | A screen's values as kept (a quick period stays one), and back on the day they are applied.             |
-| `presetRequest(preset, today)`                                                                  | A saved filter as `{ request, columns }` for a reading, a job or a file.                                |
-| `defineDashboardTile(tile)`, `visibleTiles(tiles, granted)`, `tileLimit`, `MAX_TILE_ROWS`       | A tile (`value`, `list`, `series`) checked once; the tiles a user may see.                              |
-| `consolidatedDefinition(definition, texts?)`, `COMPANY_COLUMN`, `COMPANY_FIELD`                 | A report with a first "Firma" column, to show and write a consolidated reading.                         |
-| `exportFileName(title, at, format, timeZone?)`, `EXPORT_FORMATS`                                | "Stok durumu 2026-11-14 0930.xlsx", safe on every system.                                               |
+| Export                                                                                                               | What it does                                                                                            |
+| -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `reportColumn.{money, day, text, code, integer, count}`                                                              | A column as most reports write it; `options` lays anything else over it.                                |
+| `reportFilter.{period, sourcePeriod, choice, account, asOf}`                                                         | The filters every engine's reports share; `sourcePeriod` is the period the SQL reads itself.            |
+| `periodDays(values, key?)`                                                                                           | That period's first and last day, for the source's parameters; one open end is that one day.            |
+| `labelSql(column, options)`                                                                                          | SQL that writes each stored value's label.                                                              |
+| `localizeReport(definition, words)`                                                                                  | The program's word for each mark (`"{object}"`), in the texts and in the SQL's string literals.         |
+| `reportOutputItem(id, { request, columns }, format?)`, `REPORT_OUTPUT`                                               | A report's screen as the program's `report` output, every row of it.                                    |
+| `defineReport(definition)`                                                                                           | Checks a definition and returns it unchanged.                                                           |
+| `createReportRegistry(definitions, groups?)`                                                                         | `list()`, `get(id)`, `catalogue(query, granted)` (folded search, ungranted reports left out).           |
+| `planReport(definition, request, { granted, texts })`                                                                | A request checked against its definition and permissions; refusals are `ReportError`s naming the field. |
+| `initialValues(definition, today)`, `quickRangeDates(range, today)`, `DEFAULT_QUICK_RANGES`, `quickRangesOf(filter)` | The values a report opens with; a quick period's days.                                                  |
+| `visibleColumns(definition, { target, granted, grouping, selected })`                                                | The columns a user sees on screen or in a file.                                                         |
+| `formatCell(column, values, options)`, `formatTotal(column, total, options)`, `alignOf(column)`                      | Scale-aware text through app-kit's formatters.                                                          |
+| `describeFilters(definition, { values, grouping, options })`                                                         | The filters in words for a printout.                                                                    |
+| `toReportTables(definition, { pages, totals }, options)`, `XLSX_MAX_ROWS`                                            | A report as a file's tables, split into sheets for Excel.                                               |
+| `ReportError`, `isReportError`, `reportError`, `REPORT_ERROR_REVIVERS`, `REPORT_REFUSAL_CODES`                       | Refusals that cross a process with their ORTAK §10 code and `details.reason`.                           |
+| `REPORT_TEXTS`                                                                                                       | Every Turkish text.                                                                                     |
+| `checkPreset(definition, preset, { granted, texts })`                                                                | A saved filter checked against its report and the user's permissions; returns what is kept.             |
+| `toPresetFilters(definition, values, today)`, `resolvePresetFilters(filters, today)`                                 | A screen's values as kept (a quick period stays one), and back on the day they are applied.             |
+| `presetRequest(preset, today)`                                                                                       | A saved filter as `{ request, columns }` for a reading, a job or a file.                                |
+| `defineDashboardTile(tile)`, `visibleTiles(tiles, granted)`, `tileLimit`, `MAX_TILE_ROWS`                            | A tile (`value`, `list`, `series`) checked once; the tiles a user may see.                              |
+| `consolidatedDefinition(definition, texts?)`, `COMPANY_COLUMN`, `COMPANY_FIELD`                                      | A report with a first "Firma" column, to show and write a consolidated reading.                         |
+| `exportFileName(title, at, format, timeZone?, period?)`, `EXPORT_FORMATS`, `reportPeriod(definition, values)`        | "stok-durumu-2026-11-14.xlsx": the title and the days the report was read for.                          |
 
 ### `@handijitcom/report/sqlite` (data process)
 
@@ -592,12 +592,12 @@ Measured by `npm run size` on the build (unminified; the program's bundler minif
 
 | File               | Gzip     |
 | ------------------ | -------- |
-| `build/index.mjs`  | 17.66 kB |
-| `build/sqlite.mjs` | 15.58 kB |
+| `build/index.mjs`  | 18.63 kB |
+| `build/sqlite.mjs` | 18.29 kB |
 | `build/sheet.mjs`  | 1.28 kB  |
-| `build/print.mjs`  | 2.67 kB  |
-| `build/react.mjs`  | 8.45 kB  |
-| `build/styles.css` | 0.56 kB  |
+| `build/print.mjs`  | 2.85 kB  |
+| `build/react.mjs`  | 8.69 kB  |
+| `build/styles.css` | 0.65 kB  |
 
 ## Contributing
 

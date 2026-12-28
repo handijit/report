@@ -289,16 +289,26 @@ describe("reportOutput", () => {
     ]);
   });
 
-  test("names the file by the report and the company's minute, Excel or CSV", () => {
+  test("names its PDF by the report and its days, and the preview by its title", () => {
+    const { outputs } = setup();
+    expect(
+      outputs.render({ output: "report", record: "shop.r03" })
+    ).toMatchObject({
+      title: "Kodlar",
+      fileName: { document: "Kodlar", detail: "2026-11-15" },
+    });
+  });
+
+  test("names the file by the report and the company's day, Excel or CSV", () => {
     const { outputs } = setup({
       timeZone: "Europe/London",
       texts: mergeTexts(REPORT_TEXTS, { print: { templateName: "Liste" } }),
     });
     const file = (params: Record<string, unknown>) =>
       outputs.excel({ output: "report", record: "shop.r03", params }).fileName;
-    expect(file({})).toBe("Kodlar 2026-11-14 2130.xlsx");
+    expect(file({})).toBe("kodlar-2026-11-14.xlsx");
     expect(file({ format: "csv", columns: null })).toBe(
-      "Kodlar 2026-11-14 2130.csv"
+      "kodlar-2026-11-14.csv"
     );
     for (const columns of ["code", [1]])
       expect(() => file({ columns })).toThrow(

@@ -8,7 +8,7 @@ import type { ReportRequest } from "../types/request";
 import { isGranted } from "./columns";
 import { reportError } from "./errors";
 import { isFilterValue } from "./plan-report";
-import { DEFAULT_QUICK_RANGES, quickRangeDates } from "./quick-ranges";
+import { quickRangeDates, quickRangesOf } from "./quick-ranges";
 import { REPORT_TEXTS } from "./texts";
 import type { ReportTexts } from "./texts";
 
@@ -47,13 +47,23 @@ type CheckPresetOptions = {
 /** The quick periods a saved period is kept as: those with both ends worked out from a day. */
 const RELATIVE: ReadonlySet<QuickRange> = new Set([
   "today",
+  "month",
+  "lastMonth",
+  "year",
+  "lastYear",
   "last7",
   "last30",
   "last90",
   "last365",
-  "month",
-  "year",
 ]);
+
+/** What a filter without periods of its own offered in the versions before 1.9. */
+const EARLIER_DEFAULTS: readonly QuickRange[] = [
+  "last7",
+  "last30",
+  "last90",
+  "last365",
+];
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -75,13 +85,13 @@ const toPresetFilters = (
     const value = values[filter.key];
     if (value === undefined || value === null || value === "") continue;
     if (filter.type === "dateRange" && isObject(value)) {
-      const quick = (filter.quickRanges ?? DEFAULT_QUICK_RANGES).find(
-        (range) => {
-          if (!RELATIVE.has(range)) return false;
-          const dates = quickRangeDates(range, today);
-          return dates.from === value.from && dates.to === value.to;
-        }
-      );
+      // A filter that names no periods offered these before; a saved one still moves with the day.
+      const earlier = filter.quickRanges === undefined ? EARLIER_DEFAULTS : [];
+      const quick = [...quickRangesOf(filter), ...earlier].find((range) => {
+        if (!RELATIVE.has(range)) return false;
+        const dates = quickRangeDates(range, today);
+        return dates.from === value.from && dates.to === value.to;
+      });
       kept[filter.key] = quick === undefined ? value : { quick };
       continue;
     }
@@ -110,7 +120,10 @@ const resolvePresetFilters = (
 const presetRequest = (
   preset: ReportPreset,
   today: string
-): { request: ReportRequest; columns: readonly string[] | null } => ({
+): {
+  request: ReportRequest & Required<Pick<ReportRequest, "filters">>;
+  columns: readonly string[] | null;
+} => ({
   request: {
     filters: resolvePresetFilters(preset.filters, today),
     ...(preset.grouping === undefined ? {} : { grouping: preset.grouping }),

@@ -9,6 +9,7 @@ import {
   defineReport,
   EXPORT_FORMATS,
   exportFileName,
+  reportPeriod,
   MAX_TILE_ROWS,
   REPORT_TEXTS,
   tileLimit,
@@ -204,40 +205,57 @@ describe("consolidatedDefinition", () => {
 });
 
 describe("exportFileName", () => {
-  test("is the title, the company's day and minute and the extension", () => {
+  const AT = "2026-11-14T06:30:00.000Z";
+
+  test("is the title and the company's day, by the rule of every output", () => {
     expect(EXPORT_FORMATS).toEqual(["xlsx", "csv", "pdf"]);
-    // 06:30 UTC is 09:30 in Istanbul (UTC+3 all year).
-    expect(
-      exportFileName("Stok durumu", "2026-11-14T06:30:00.000Z", "xlsx")
-    ).toBe("Stok durumu 2026-11-14 0930.xlsx");
-    // Past midnight in Istanbul, still the previous day in UTC.
-    expect(exportFileName("Kasa", "2026-12-31T21:05:59.000Z", "pdf")).toBe(
-      "Kasa 2027-01-01 0005.pdf"
+    expect(exportFileName("Stok durumu", AT, "xlsx")).toBe(
+      "stok-durumu-2026-11-14.xlsx"
     );
-    expect(
-      exportFileName("Kasa", "2026-12-31T21:05:59.000Z", "csv", "UTC")
-    ).toBe("Kasa 2026-12-31 2105.csv");
+    // Past midnight in Istanbul, still the previous day in UTC.
+    const late = "2026-12-31T21:05:59.000Z";
+    expect(exportFileName("Kasa", late, "pdf")).toBe("kasa-2027-01-01.pdf");
+    expect(exportFileName("Kasa", late, "csv", "UTC")).toBe(
+      "kasa-2026-12-31.csv"
+    );
+    expect(exportFileName('  Alış/Satış: "KDV" özeti\u0007 ', AT, "csv")).toBe(
+      "alis-satis-kdv-ozeti-2026-11-14.csv"
+    );
   });
 
-  test("makes a title safe on every system", () => {
+  test("carries the days it was read for", () => {
+    const named = (from: string | null, to: string | null) =>
+      exportFileName("Kasa", AT, "xlsx", undefined, { from, to });
+    expect(named("2026-01-01", "2026-06-30")).toBe(
+      "kasa-2026-01-01-2026-06-30.xlsx"
+    );
+    expect(named("2026-01-01", null)).toBe("kasa-2026-01-01-2026-11-14.xlsx");
+    expect(named(null, null)).toBe("kasa-2026-11-14.xlsx");
+  });
+});
+
+describe("reportPeriod", () => {
+  const filters = [
+    { key: "as_of", label: "Gün", type: "date" },
+    { key: "q", label: "Ara", type: "search" },
+    { key: "counted", label: "Sayım", type: "dateRange" },
+    { key: "period", label: "Dönem", type: "dateRange" },
+  ] as const;
+  const days = { from: "2026-01-01", to: null };
+
+  test("is the first period with a value, else the day asked for, else every day", () => {
     expect(
-      exportFileName(
-        '  Alış/Satış: "KDV" <özet>?*|\\\u0007 ',
-        "2026-11-14T06:30:00.000Z",
-        "csv"
+      reportPeriod(
+        { filters },
+        { as_of: "2026-02-02", counted: null, period: days }
       )
-    ).toBe("Alış-Satış- -KDV- -özet------ 2026-11-14 0930.csv");
-    expect(exportFileName("...", "2026-11-14T06:30:00.000Z", "csv")).toBe(
-      "Rapor 2026-11-14 0930.csv"
-    );
-    expect(exportFileName("Rapor.", "2026-11-14T06:30:00.000Z", "csv")).toBe(
-      "Rapor 2026-11-14 0930.csv"
-    );
-    const long = exportFileName(
-      "a".repeat(300),
-      "2026-11-14T06:30:00.000Z",
-      "csv"
-    );
-    expect(long).toBe(`${"a".repeat(100)} 2026-11-14 0930.csv`);
+    ).toEqual(days);
+    expect(reportPeriod({ filters }, { as_of: "2026-02-02", q: "x" })).toEqual({
+      from: "2026-02-02",
+      to: "2026-02-02",
+    });
+    const every = { from: null, to: null };
+    expect(reportPeriod({ filters }, { q: "x" })).toEqual(every);
+    expect(reportPeriod({}, {})).toEqual(every);
   });
 });

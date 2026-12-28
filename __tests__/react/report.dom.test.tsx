@@ -665,7 +665,7 @@ describe("ReportFilterBar", () => {
     ).toContain("Bu ay");
     expect(
       screen.getByRole("combobox", { name: /^Sayım/ }).textContent
-    ).toContain("Özel aralık");
+    ).toContain("Seçilen tarihler");
     expect(
       screen.getByRole("combobox", { name: /^Etkin/ }).textContent
     ).toContain("Evet");
@@ -673,18 +673,25 @@ describe("ReportFilterBar", () => {
     expect(onChange).toHaveBeenLastCalledWith(
       expect.objectContaining({ warehouse: null })
     );
-    pick(/^Son kullanma/, "Son 7 gün");
+    pick(/^Son kullanma/, "Geçen ay");
     expect(onChange).toHaveBeenLastCalledWith(
       expect.objectContaining({
-        expiry: { from: "2026-11-08", to: "2026-11-14" },
+        expiry: { from: "2026-10-01", to: "2026-10-31" },
       })
     );
-    pick(/^Son kullanma/, "Tüm zamanlar");
+    pick(/^Son kullanma/, "Tümü");
     expect(onChange).toHaveBeenLastCalledWith(
       expect.objectContaining({ expiry: null })
     );
+    // The same in one press, for each narrowed period.
+    fireEvent.click(
+      screen.getAllByRole("button", { name: "Tümünü göster" })[1] as HTMLElement
+    );
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ counted: null })
+    );
     const calls = onChange.mock.calls.length;
-    pick(/^Son kullanma/, "Özel aralık");
+    pick(/^Son kullanma/, "Seçilen tarihler");
     expect(onChange).toHaveBeenCalledTimes(calls);
     fireEvent.change(screen.getByLabelText("Son kullanma: Bitiş"), {
       target: { value: "2026-12-31" },

@@ -90,15 +90,26 @@ describe("toPresetFilters", () => {
       toPresetFilters(
         DEMO,
         {
-          expiry: { from: "2026-10-01", to: "2026-10-31" },
+          expiry: { from: "2026-10-02", to: "2026-10-31" },
           counted: { from: "2026-11-01", to: today },
         },
         today
       )
     ).toEqual({
-      expiry: { from: "2026-10-01", to: "2026-10-31" },
+      expiry: { from: "2026-10-02", to: "2026-10-31" },
       counted: { from: "2026-11-01", to: today },
     });
+  });
+
+  test("keeps last month as it, and what a filter offered before 1.9 as a period that moves", () => {
+    const today = "2026-11-14";
+    const kept = (from: string, to: string, key = "expiry") =>
+      toPresetFilters(DEMO, { [key]: { from, to } }, today)[key];
+    expect(kept("2026-10-01", "2026-10-31")).toEqual({ quick: "lastMonth" });
+    expect(kept("2026-10-16", today)).toEqual({ quick: "last30" });
+    // `counted` names its periods: thirty days are days there.
+    const days = { from: "2026-10-16", to: today };
+    expect(kept(days.from, days.to, "counted")).toEqual(days);
   });
 
   test("never keeps an open period as a quick period: 'all' is no period at all", () => {

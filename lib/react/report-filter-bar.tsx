@@ -1,8 +1,4 @@
-import {
-  DEFAULT_QUICK_RANGES,
-  isGranted,
-  quickRangeDates,
-} from "@handijitcom/report";
+import { isGranted, quickRangeDates, quickRangesOf } from "@handijitcom/report";
 import type {
   ChoiceFilter,
   DateRangeFilter,
@@ -14,7 +10,16 @@ import type {
   ReportFilter,
   SourcelessReport,
 } from "@handijitcom/report";
-import { DateField, DateRange, Field, Input, Select } from "@handijitcom/ui";
+import {
+  Button,
+  DateField,
+  DateRange,
+  Field,
+  Input,
+  Select,
+  UISize,
+  UIVariant,
+} from "@handijitcom/ui";
 import type { FieldChildProps } from "@handijitcom/ui";
 import { useEffect, useEffectEvent, useState } from "react";
 import type { KeyboardEvent, ReactElement, ReactNode } from "react";
@@ -176,7 +181,7 @@ const rangeOf = (
 ): QuickRange => {
   if (value === null || value === undefined || typeof value !== "object")
     return "all";
-  const ranges = filter.quickRanges ?? DEFAULT_QUICK_RANGES;
+  const ranges = quickRangesOf(filter);
   return (
     ranges.find((range) => {
       if (range === "custom" || range === "all") return false;
@@ -257,7 +262,7 @@ const ReportFilterBar = ({
   const rangeField = (filter: DateRangeFilter): ReactElement => {
     const value = values[filter.key];
     const period = typeof value === "object" && value !== null ? value : null;
-    const ranges = filter.quickRanges ?? DEFAULT_QUICK_RANGES;
+    const ranges = quickRangesOf(filter);
     return (
       <Labelled key={filter.key} label={filter.label} isPeriod>
         {(control) => (
@@ -295,6 +300,20 @@ const ReportFilterBar = ({
                 );
               }}
             />
+            {period !== null &&
+              filter.required !== true &&
+              ranges.includes("all") && (
+                <Button
+                  type="button"
+                  size={UISize.SMALL}
+                  variant={UIVariant.GHOST}
+                  onClick={() => {
+                    set(filter.key, null);
+                  }}
+                >
+                  {texts.view.showAll}
+                </Button>
+              )}
           </div>
         )}
       </Labelled>

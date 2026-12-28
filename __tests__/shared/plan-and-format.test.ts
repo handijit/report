@@ -431,6 +431,14 @@ describe("formatting", () => {
     ).toBe("14.11.2026 22:30");
   });
 
+  test("a year is written as it is", () => {
+    expect([
+      cell({ kind: "integer", grouping: false }, { v: 2_024 }),
+      cell({ kind: "integer", grouping: true }, { v: 2_024 }),
+      cell({ kind: "integer" }, { v: 2_024 }),
+    ]).toEqual(["2024", "2.024", "2.024"]);
+  });
+
   test("a price column with decimals writes every row with as many, and drops none", () => {
     const of = (v: number, more: Partial<ReportColumn> = {}) =>
       cell({ kind: "price", currency: "TRY", decimals: 4, ...more }, { v });

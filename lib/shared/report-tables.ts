@@ -94,10 +94,11 @@ const wallClock = (iso: string, timeZone: string): Date | null => {
 };
 
 /** A column's cell kind: its number format in Excel, its rendering in CSV. */
-const cellKind = (column: ReportColumn): ColumnKind => {
+const cellKind = (column: ReportColumn): ColumnKind | undefined => {
   switch (column.kind) {
     case "integer":
-      return "integer";
+      // Without a format of its own the cell is a number in Excel's general format: "2024".
+      return column.grouping === false ? undefined : "integer";
     case "money":
       return typeof column.currency !== "object" &&
         minorUnitOf(column.currency ?? "TRY") === 2

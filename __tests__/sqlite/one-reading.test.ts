@@ -10,6 +10,7 @@ import type {
   ReportRequest,
 } from "../../lib/index";
 import { runReport } from "../../lib/sqlite";
+import { cpuMs } from "../support/cpu";
 
 /**
  * The first page of a grouped report brings its totals with it. The reading it took the place of
@@ -324,9 +325,9 @@ describe("the first page of a grouped report", () => {
           'TRY', 'kg', i % 5000, i % 7 FROM n`);
       const timed = (isApart: boolean): number => {
         const taken = Array.from({ length: 5 }, () => {
-          const start = performance.now();
+          const start = cpuMs();
           runReport(watched(db, isApart).db, reportOf(), { grouping: "both" });
-          return performance.now() - start;
+          return cpuMs() - start;
         });
         return Math.round(taken.toSorted((a, b) => a - b)[2] as number);
       };

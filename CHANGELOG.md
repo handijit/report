@@ -6,6 +6,25 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The quick periods `lastMonth` ("Geçen ay") and `lastYear` ("Geçen yıl"); "Tümünü göster" beside a narrowed period
+  takes it back to every day in one press.
+- `reportOutput` gives the preview the report's title and its PDF the name of the Excel file (doc-template 1.9).
+- `grouping: false` on an `integer` column: a number that is no quantity (a year) reads "2024" on screen and on paper, and
+  is a number without a separator in Excel. It read "2.024".
+- `quickRangesOf(filter)`: what a period offers. `reportPeriod(definition, values)`: the days a report was read for.
+
+### Changed
+
+- A period offers the choices of every other screen (app-kit's `PeriodPicker`): Bugün, Bu ay, Geçen ay, Bu yıl, Geçen yıl,
+  Tümü and two days. "Son 7/30/90/365 gün" are no longer offered by default; a definition that names them, a filter that
+  opens with one and a saved filter keep them.
+- `exportFileName` follows the rule of every output, with the days the report was read for:
+  `stok-hareketleri-2026-01-01-2026-12-28.xlsx`, without a period the company's day. It takes the period as its fifth
+  argument. Scheduled exports are named the same.
+- Peer `@handijitcom/app-kit` is `^8.32.0`.
+
 ## [1.8.3] - 2026-12-27
 
 ### Fixed

@@ -135,7 +135,9 @@ const formatCell = (
     case "scaled":
       return format.formatScaled(value, column.scale as number);
     case "integer":
-      return format.formatScaled(value, 0);
+      return column.grouping === false
+        ? String(value)
+        : format.formatScaled(value, 0);
     default:
       return String(value);
   }

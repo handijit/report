@@ -49,6 +49,11 @@ type ReportColumn = {
   readonly unit?: string | FieldRef;
   /** `scaled`: the decimals the stored integer carries (0–20). */
   readonly scale?: number;
+  /**
+   * `integer`: whether it is grouped by three ("1.250"); default true. False for a number that is
+   * no quantity: a year reads "2024" on screen, on paper and in Excel, where it stays a number.
+   */
+  readonly grouping?: boolean;
   /** Summed over every row the filter matches, under the table and in the files. */
   readonly total?: "sum";
   /** In a grouped report: how the rows of a group combine (default `sum` for a total column). */
@@ -86,7 +91,9 @@ type QuickRange =
   | "last90"
   | "last365"
   | "month"
+  | "lastMonth"
   | "year"
+  | "lastYear"
   | "all"
   | "custom";
 
@@ -136,7 +143,7 @@ type DateRangeFilter = FilterBase & {
   readonly type: "dateRange";
   /** What the column holds: calendar days (default) or instants, read in the company's zone. */
   readonly on?: "date" | "instant";
-  /** The quick periods offered, in order (default every one but `custom`, then `custom`). */
+  /** The quick periods offered, in order (default `DEFAULT_QUICK_RANGES`). */
   readonly quickRanges?: readonly QuickRange[];
   /** The period the report opens with (default `all`). */
   readonly default?: QuickRange;

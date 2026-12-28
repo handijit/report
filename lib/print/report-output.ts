@@ -1,10 +1,13 @@
-import { createFormat } from "@handijitcom/app-kit";
+import { createFormat, periodFileDetail } from "@handijitcom/app-kit";
+import type { OutputName } from "@handijitcom/app-kit";
 import type { DataTable } from "@handijitcom/data";
+import { instantToZonedTime } from "@handijitcom/date";
 import type { TemplateDefinition } from "@handijitcom/doc-template";
 import type { DocumentCompany } from "@handijitcom/document-theme";
 import {
   exportFileName,
   REPORT_OUTPUT,
+  reportPeriod,
   toReportTables,
 } from "@handijitcom/report";
 import type { ReportOutputSource } from "@handijitcom/report";
@@ -12,6 +15,9 @@ import type { ReportOutputSource } from "@handijitcom/report";
 import { reportPrintData, reportTemplate } from "./render-report-document";
 import type { ReportPrintData } from "./render-report-document";
 import { toReportDocument } from "./report-document";
+
+/** What is printed, and what its PDF is called. */
+type ReportOutputData = ReportPrintData & { readonly file: OutputName };
 
 type Params = Readonly<Record<string, unknown>>;
 
@@ -23,7 +29,15 @@ type ReportOutput = {
     record: string,
     company: DocumentCompany,
     params: Params
-  ) => ReportPrintData;
+  ) => ReportOutputData;
+  /** The preview's heading: the report's title. */
+  readonly title: (record: string, params: Params, printed: Params) => string;
+  /** The title and the days it was read for, as the Excel file's name. */
+  readonly fileName: (
+    record: string,
+    params: Params,
+    printed: Params
+  ) => OutputName;
   readonly excel: (
     record: string,
     params: Params
@@ -48,21 +62,34 @@ const reportOutput = ({ read, texts }: ReportOutputSource): ReportOutput => ({
       record,
       params
     );
-    return reportPrintData(
-      toReportDocument(
-        definition,
-        {
-          rows: [...rows.pages()].flat(),
-          total: rows.total,
-          totals: rows.totals,
-          filters,
-          company,
-          printedAt: at,
-        },
-        { selected, texts, format: createFormat({ timeZone }) }
-      )
-    );
+    return {
+      ...reportPrintData(
+        toReportDocument(
+          definition,
+          {
+            rows: [...rows.pages()].flat(),
+            total: rows.total,
+            totals: rows.totals,
+            filters,
+            company,
+            printedAt: at,
+          },
+          { selected, texts, format: createFormat({ timeZone }) }
+        )
+      ),
+      file: {
+        document: definition.title,
+        detail: periodFileDetail(
+          reportPeriod(definition, filters.values),
+          instantToZonedTime(Date.parse(at), { timeZone }).date
+        ),
+      },
+    };
   },
+  title: (_record, _params, printed) =>
+    (printed as unknown as ReportOutputData).document.title,
+  fileName: (_record, _params, printed) =>
+    (printed as unknown as ReportOutputData).file,
   excel: (record, params) => {
     const { definition, rows, filters, selected, at, timeZone } = read(
       record,
@@ -70,7 +97,13 @@ const reportOutput = ({ read, texts }: ReportOutputSource): ReportOutput => ({
     );
     const format = params["format"] === "csv" ? "csv" : "xlsx";
     return {
-      fileName: exportFileName(definition.title, at, format, timeZone),
+      fileName: exportFileName(
+        definition.title,
+        at,
+        format,
+        timeZone,
+        reportPeriod(definition, filters.values)
+      ),
       tables: toReportTables(definition, rows, {
         format,
         grouping: filters.grouping,

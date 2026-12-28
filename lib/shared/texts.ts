@@ -34,9 +34,11 @@ const REPORT_TEXTS = {
     last90: "Son 90 gün",
     last365: "Son 365 gün",
     month: "Bu ay",
+    lastMonth: "Geçen ay",
     year: "Bu yıl",
-    all: "Tüm zamanlar",
-    custom: "Özel aralık",
+    lastYear: "Geçen yıl",
+    all: "Tümü",
+    custom: "Seçilen tarihler",
   },
   values: {
     yes: "Evet",
@@ -70,6 +72,8 @@ const REPORT_TEXTS = {
     columnsTitle: "Gösterilecek sütunları seçin",
     grouping: "Gruplama",
     all: "Tümü",
+    /** Takes a narrowed period back to every day, in one press. */
+    showAll: "Tümünü göster",
     choose: "Seçin",
     ungrouped: "Satır satır",
     period: "Dönem",

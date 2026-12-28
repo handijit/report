@@ -12,6 +12,7 @@ import type { CalendarRule } from "@handijitcom/recurrence";
 import {
   EXPORT_FORMATS,
   exportFileName,
+  reportPeriod,
   isGranted,
   presetRequest,
   REPORT_TEXTS,
@@ -399,7 +400,8 @@ const createScheduledExports = (
               definition.title,
               at,
               item.format,
-              timeZone
+              timeZone,
+              reportPeriod(definition, request.filters)
             ),
           });
           file = outcome?.file ?? null;

@@ -60,7 +60,9 @@ const QUICK_RANGES: ReadonlySet<QuickRange> = new Set([
   "last90",
   "last365",
   "month",
+  "lastMonth",
   "year",
+  "lastYear",
   "all",
   "custom",
 ]);
@@ -141,6 +143,12 @@ const checkColumn = (id: string, column: ReportColumn): void => {
       fail(id, `${at}: a scaled column needs a scale of 0 to 20`);
   } else if (scale !== undefined) {
     fail(id, `${at}: only a scaled column has a scale`);
+  }
+  if (column.grouping !== undefined) {
+    if (column.kind !== "integer")
+      fail(id, `${at}: only an integer column has a grouping`);
+    if (typeof column.grouping !== "boolean")
+      fail(id, `${at}: the grouping is true or false`);
   }
   if (column.total !== undefined) {
     if (column.total !== "sum") fail(id, `${at}: the only total is "sum"`);

@@ -34,7 +34,11 @@ export {
   reportError,
 } from "./shared/errors";
 export type { ReportErrorCode, ReportRefusal } from "./shared/errors";
-export { EXPORT_FORMATS, exportFileName } from "./shared/export-file";
+export {
+  EXPORT_FORMATS,
+  exportFileName,
+  reportPeriod,
+} from "./shared/export-file";
 export type { ExportFormat } from "./shared/export-file";
 export {
   alignOf,
@@ -67,7 +71,11 @@ export type { ColumnOptions } from "./shared/builders";
 export { localizeReport } from "./shared/localize-report";
 export { REPORT_OUTPUT, reportOutputItem } from "./shared/output-item";
 export type { ReportOutputItem, ReportScreenState } from "./shared/output-item";
-export { DEFAULT_QUICK_RANGES, quickRangeDates } from "./shared/quick-ranges";
+export {
+  DEFAULT_QUICK_RANGES,
+  quickRangeDates,
+  quickRangesOf,
+} from "./shared/quick-ranges";
 export {
   checkPreset,
   presetRequest,

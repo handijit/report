@@ -399,13 +399,13 @@ describe("createScheduledExports: the runs", () => {
       columns: ["code", "qty"],
       at: "2026-11-30T15:00:00.000Z",
       today: "2026-11-30",
-      fileName: "Stok durumu 2026-11-30 1800.xlsx",
+      fileName: "stok-durumu-2026-11-01-2026-11-30.xlsx",
     });
     expect(runs).toEqual([
       {
         id: monthly.id,
         status: "ok",
-        file: "/tmp/r/Stok durumu 2026-11-30 1800.xlsx",
+        file: "/tmp/r/stok-durumu-2026-11-01-2026-11-30.xlsx",
         error: null,
         // December's last day.
         nextAt: "2026-12-31T15:00:00.000Z",
@@ -416,7 +416,7 @@ describe("createScheduledExports: the runs", () => {
       lastAt: "2026-11-30T15:00:00.000Z",
       lastStatus: "ok",
       lastError: null,
-      lastFile: "/tmp/r/Stok durumu 2026-11-30 1800.xlsx",
+      lastFile: "/tmp/r/stok-durumu-2026-11-01-2026-11-30.xlsx",
       nextAt: "2026-12-31T15:00:00.000Z",
     });
   });

@@ -394,6 +394,32 @@ describe("writeReport", () => {
   });
 });
 
+test("a year is a number in the file, without a separator of its own", () => {
+  const years = defineReport({
+    id: "years",
+    title: "Yıllar",
+    source: "SELECT * FROM t",
+    rowKey: "id",
+    columns: [
+      { key: "year", label: "Yıl", kind: "integer", grouping: false },
+      { key: "n", label: "Adet", kind: "integer" },
+    ],
+  });
+  const source = {
+    pages: () => [[{ key: "1", values: { year: 2_024, n: 2_024 } }]],
+  };
+  const [table] = toReportTables(years, source, { format: "xlsx" });
+  expect(table?.columns.map(({ kind }) => kind)).toEqual([
+    undefined,
+    "integer",
+  ]);
+  const [sheet] = readXlsx(
+    writeReport(years, source, { format: "xlsx", now: new Date(0) }),
+    10
+  );
+  expect(sheet?.rows[1]).toEqual([2_024, 2_024]);
+});
+
 describe("writeReportFile", () => {
   /** A folder in memory: `fail` is the code the next write fails with. */
   const memory = (taken: string[] = [], fail?: unknown) => {

@@ -8,6 +8,7 @@ import {
   fieldOf,
   isGranted,
   quickRangeDates,
+  quickRangesOf,
   REPORT_ERROR_REVIVERS,
   REPORT_TEXTS,
   reportError,
@@ -176,6 +177,14 @@ describe("defineReport", () => {
       [
         withColumn({ kind: "integer", scale: 2 }),
         "only a scaled column has a scale",
+      ],
+      [
+        withColumn({ kind: "code", grouping: false }),
+        "only an integer column has a grouping",
+      ],
+      [
+        withColumn({ kind: "integer", grouping: "no" }),
+        "the grouping is true or false",
       ],
       [
         withColumn({ kind: "integer", total: "avg" }),
@@ -624,9 +633,11 @@ describe("quick ranges", () => {
   test("every quick period ends today; all and custom are open", () => {
     expect(DEFAULT_QUICK_RANGES.at(-1)).toBe("custom");
     const today = "2026-03-01";
+    // No longer offered, still read: a saved filter keeps them.
+    const KEPT_RANGES = ["last7", "last30", "last90", "last365"] as const;
     expect(
       Object.fromEntries(
-        DEFAULT_QUICK_RANGES.map((range) => [
+        [...DEFAULT_QUICK_RANGES, ...KEPT_RANGES].map((range) => [
           range,
           quickRangeDates(range, today),
         ])
@@ -638,10 +649,20 @@ describe("quick ranges", () => {
       last90: { from: "2025-12-02", to: today },
       last365: { from: "2025-03-02", to: today },
       month: { from: "2026-03-01", to: today },
+      lastMonth: { from: "2026-02-01", to: "2026-02-28" },
       year: { from: "2026-01-01", to: today },
+      lastYear: { from: "2025-01-01", to: "2025-12-31" },
       all: { from: null, to: null },
       custom: { from: null, to: null },
     });
+  });
+
+  test("a filter that opens with a period no longer offered still offers it", () => {
+    expect(quickRangesOf({})).toEqual(DEFAULT_QUICK_RANGES);
+    expect(quickRangesOf({ default: "last30" })).toEqual([
+      "last30",
+      ...DEFAULT_QUICK_RANGES,
+    ]);
   });
 });
 

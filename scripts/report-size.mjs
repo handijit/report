@@ -7,11 +7,11 @@ import { brotliCompressSync, gzipSync } from "node:zlib";
 // entry. The stylesheet ships as written.
 const BUDGETS = {
   "build/index.mjs": 19_400,
-  "build/sqlite.mjs": 18_500,
-  "build/sheet.mjs": 1_400,
-  "build/print.mjs": 2_900,
+  "build/sqlite.mjs": 18_600,
+  "build/sheet.mjs": 1_550,
+  "build/print.mjs": 3_150,
   "build/react.mjs": 9_300,
-  "build/styles.css": 700,
+  "build/styles.css": 950,
 };
 const ENTRIES = ["index", "sqlite", "sheet", "print", "react"];
 const OUTPUTS = [

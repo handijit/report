@@ -70,7 +70,14 @@ describe("the column and filter builders", () => {
       type: "dateRange",
       required: true,
       default: "month",
-      quickRanges: ["today", "last7", "last30", "month", "year", "custom"],
+      quickRanges: [
+        "today",
+        "month",
+        "lastMonth",
+        "year",
+        "lastYear",
+        "custom",
+      ],
     });
     expect(() =>
       defineReport({

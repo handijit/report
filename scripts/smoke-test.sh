@@ -57,7 +57,7 @@ const reports = createReportOperations({ db, definitions: () => [{ ...SALES, gro
   isModuleOn: () => true, today: () => "2026-11-15", now: () => "2026-11-14T21:30:00.000Z" });
 const [listed] = reports.operations["dashboard.report.list"].run({ query: "" });
 const file = reportOutput(reports).excel("sales", {});
-if (listed.reports[0].id !== "sales" || file.fileName !== "Satışlar 2026-11-15 0030.xlsx"
+if (listed.reports[0].id !== "sales" || file.fileName !== "satislar-2026-11-15.xlsx"
   || db.prepare("SELECT report_day('2026-11-14T21:30:00.000Z') AS d").get().d !== "2026-11-15")
   throw new Error("ESM: the report operations are broken");
 console.log("@handijitcom/report, /sqlite, /sheet, /print: ESM OK");
