@@ -15,6 +15,7 @@ import {
   DateField,
   DateRange,
   Field,
+  IconButton,
   Input,
   Select,
   UISize,
@@ -23,7 +24,7 @@ import {
 import type { FieldChildProps } from "@handijitcom/ui";
 import { useEffect, useEffectEvent, useState } from "react";
 import type { KeyboardEvent, ReactElement, ReactNode } from "react";
-import { Search } from "react-bootstrap-icons";
+import { Search, XLg } from "react-bootstrap-icons";
 
 import { useReportTexts } from "./texts";
 
@@ -64,7 +65,7 @@ const Labelled = ({
   isRequired?: boolean;
   /** Takes the room left (a search). */
   isWide?: boolean;
-  /** Keeps the room its two days need side by side. */
+  /** As wide as its choice and its two days on one line. */
   isPeriod?: boolean;
   children: (control: FieldChildProps) => ReactNode;
 }): ReactElement => (
@@ -192,6 +193,96 @@ const rangeOf = (
 };
 
 /**
+ * A period on one line, as app-kit's `PeriodPicker`: the quick periods, and the boxes of its two
+ * days only while they are the user's own.
+ */
+const PeriodField = ({
+  control,
+  filter,
+  value,
+  today,
+  onCommit,
+}: {
+  control: FieldChildProps;
+  filter: DateRangeFilter;
+  value: FilterValue | undefined;
+  today: string;
+  onCommit: (value: FilterValue) => void;
+}): ReactElement => {
+  const texts = useReportTexts();
+  // "Seçilen tarihler" stays chosen while the days in the boxes happen to have a name.
+  const [isOwn, setOwn] = useState(false);
+  const period = typeof value === "object" && value !== null ? value : null;
+  const ranges = quickRangesOf(filter);
+  const chosen = isOwn ? "custom" : rangeOf(filter, value, today);
+  const showAll = (): void => {
+    setOwn(false);
+    onCommit(null);
+  };
+  return (
+    <div className="hd-report-filters__range">
+      <Select<QuickRange>
+        id={control.id}
+        size="sm"
+        placeholder={texts.view.choose}
+        label={filter.label}
+        value={chosen}
+        options={ranges.map((range) => ({
+          value: range,
+          label: texts.quickRanges[range],
+        }))}
+        onChange={(range) => {
+          setOwn(range === "custom");
+          if (range === "custom") return;
+          const dates = quickRangeDates(range, today);
+          onCommit(dates.from === null ? null : dates);
+        }}
+      />
+      {chosen === "custom" && (
+        <DateRange
+          size="sm"
+          startLabel={`${filter.label}: ${texts.view.from}`}
+          endLabel={`${filter.label}: ${texts.view.to}`}
+          value={{ start: period?.from ?? "", end: period?.to ?? "" }}
+          onChange={({ start, end }) => {
+            onCommit(
+              start === "" && end === ""
+                ? null
+                : {
+                    from: start === "" ? null : start,
+                    to: end === "" ? null : end,
+                  }
+            );
+          }}
+        />
+      )}
+      {period !== null &&
+        filter.required !== true &&
+        ranges.includes("all") &&
+        // Beside the boxes the line has room for its sign alone.
+        (chosen === "custom" ? (
+          <IconButton
+            type="button"
+            size="sm"
+            label={texts.view.showAll}
+            icon={<XLg aria-hidden />}
+            onClick={showAll}
+          />
+        ) : (
+          <Button
+            type="button"
+            size={UISize.SMALL}
+            variant={UIVariant.GHOST}
+            onClick={showAll}
+          >
+            {texts.view.showAll}
+          </Button>
+        ))}
+    </div>
+  );
+};
+
+/**
  * The filter bar of a report: each filter the user may use, in the definition's order (search
  * and text boxes, lists, periods with their quick choices, days, numbers, yes or no), then the
  * grouping. A search applies a moment after typing stops; a text or a number on Enter.
@@ -259,66 +350,21 @@ const ReportFilterBar = ({
     );
   };
 
-  const rangeField = (filter: DateRangeFilter): ReactElement => {
-    const value = values[filter.key];
-    const period = typeof value === "object" && value !== null ? value : null;
-    const ranges = quickRangesOf(filter);
-    return (
-      <Labelled key={filter.key} label={filter.label} isPeriod>
-        {(control) => (
-          <div className="hd-report-filters__range">
-            <Select<QuickRange>
-              id={control.id}
-              size="sm"
-              placeholder={texts.view.choose}
-              label={filter.label}
-              value={rangeOf(filter, value, today)}
-              options={ranges.map((range) => ({
-                value: range,
-                label: texts.quickRanges[range],
-              }))}
-              onChange={(range) => {
-                if (range === "custom") return;
-                const dates = quickRangeDates(range, today);
-                set(filter.key, dates.from === null ? null : dates);
-              }}
-            />
-            <DateRange
-              size="sm"
-              startLabel={`${filter.label}: ${texts.view.from}`}
-              endLabel={`${filter.label}: ${texts.view.to}`}
-              value={{ start: period?.from ?? "", end: period?.to ?? "" }}
-              onChange={({ start, end }) => {
-                set(
-                  filter.key,
-                  start === "" && end === ""
-                    ? null
-                    : {
-                        from: start === "" ? null : start,
-                        to: end === "" ? null : end,
-                      }
-                );
-              }}
-            />
-            {period !== null &&
-              filter.required !== true &&
-              ranges.includes("all") && (
-                <Button
-                  type="button"
-                  size={UISize.SMALL}
-                  variant={UIVariant.GHOST}
-                  onClick={() => {
-                    set(filter.key, null);
-                  }}
-                >
-                  {texts.view.showAll}
-                </Button>
-              )}
-          </div>
-        )}
-      </Labelled>
-    );
-  };
+  const rangeField = (filter: DateRangeFilter): ReactElement => (
+    <Labelled key={filter.key} label={filter.label} isPeriod>
+      {(control) => (
+        <PeriodField
+          control={control}
+          filter={filter}
+          value={values[filter.key]}
+          today={today}
+          onCommit={(value) => {
+            set(filter.key, value);
+          }}
+        />
+      )}
+    </Labelled>
+  );
 
   const numberField = (filter: NumberFilter): ReactElement => {
     const value = values[filter.key];

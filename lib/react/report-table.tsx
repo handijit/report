@@ -76,7 +76,7 @@ const trackOf = (column: ReportColumn): string => {
     case "scaled":
       return "minmax(96px, 1fr)";
     case "date":
-      return "minmax(104px, 1fr)";
+      return "minmax(88px, 1fr)";
     case "instant":
       return "minmax(140px, 1fr)";
     case "code":
@@ -86,7 +86,7 @@ const trackOf = (column: ReportColumn): string => {
     default:
       return (column.width ?? 0) >= 24
         ? "minmax(180px, 3fr)"
-        : "minmax(120px, 2fr)";
+        : "minmax(72px, 2fr)";
   }
 };
 

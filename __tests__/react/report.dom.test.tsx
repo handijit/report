@@ -691,6 +691,8 @@ describe("ReportFilterBar", () => {
       expect.objectContaining({ counted: null })
     );
     const calls = onChange.mock.calls.length;
+    // A named period has no boxes for its days; the user's own days have.
+    expect(screen.queryByLabelText("Son kullanma: Bitiş")).toBeNull();
     pick(/^Son kullanma/, "Seçilen tarihler");
     expect(onChange).toHaveBeenCalledTimes(calls);
     fireEvent.change(screen.getByLabelText("Son kullanma: Bitiş"), {
@@ -877,8 +879,8 @@ describe("ReportTable", () => {
       (container.querySelector(".hd-table__header") as HTMLElement).style
         .gridTemplateColumns
     ).toBe(
-      "minmax(104px, 1fr) minmax(120px, 2fr) minmax(112px, 1fr) minmax(96px, 1fr) " +
-        "minmax(112px, 1fr) minmax(96px, 1fr) minmax(104px, 1fr) minmax(140px, 1fr) " +
+      "minmax(104px, 1fr) minmax(72px, 2fr) minmax(112px, 1fr) minmax(96px, 1fr) " +
+        "minmax(112px, 1fr) minmax(96px, 1fr) minmax(88px, 1fr) minmax(140px, 1fr) " +
         "minmax(80px, 1fr)"
     );
     expect(container.querySelectorAll(".hd-report__muted")).toHaveLength(2);

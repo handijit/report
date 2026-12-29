@@ -6,6 +6,18 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.9.1] - 2026-12-29
+
+### Changed
+
+- A period stands on one line, as app-kit's `PeriodPicker`: its two days are shown only for "Seçilen tarihler", and beside
+  them "Tümünü göster" is its sign alone.
+
+### Fixed
+
+- A short text ("TL") starts its column at 72px, not 120px, and a day at 88px, not 104px: the last amount of a report of
+  a few columns stays in a 1280px window. What a column's header and cells need still widens it.
+
 ## [1.9.0] - 2026-12-28
 
 ### Added

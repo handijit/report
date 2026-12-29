@@ -26,11 +26,10 @@
   max-width: 28rem;
 }
 
-/* A period's two days stand side by side, whatever filters are beside it. */
+/* A period is as wide as its choice and its two days on one line, whatever filters are beside it. */
 .hd-report-filters__period {
-  flex: 1 1 20rem;
-  min-width: min(100%, 20rem);
-  max-width: 28rem;
+  flex: 0 1 auto;
+  max-width: 100%;
 }
 
 .hd-report-filters__range {
@@ -38,6 +37,11 @@
   flex-wrap: wrap;
   gap: var(--hd-space-2);
   align-items: center;
+}
+
+.hd-report-filters__range > :first-child {
+  flex: none;
+  inline-size: 9.5rem;
 }
 
 /* ---------------------------------------------------------------- Table */
