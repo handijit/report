@@ -107,6 +107,21 @@ describe("ReportView", () => {
     expect(document.querySelector(".hd-card__head")).toBeNull();
   });
 
+  test("the report's note stands under the table, also when no row matches", async () => {
+    const note = "Onay bekleyen 2 hakediş toplama girmedi.";
+    render(
+      <View
+        fetchPage={() =>
+          Promise.resolve({ rows: [], next: null, total: 0, totals: {}, note })
+        }
+      />
+    );
+    const line = await screen.findByText(note);
+    expect(line.closest(".hd-card--table")).not.toBeNull();
+    expect(line.closest("[data-ui-flush]")).toBeNull();
+    expect(screen.getByText(REPORT_TEXTS.view.empty)).toBeTruthy();
+  });
+
   test("a report the user may not see says why; a required filter says what to enter first", async () => {
     const { unmount } = render(
       <View definition={defineReport({ ...DEMO, restricted: "boss" })} />

@@ -138,6 +138,17 @@ describe("the printed report", () => {
     printedAt: AT,
   });
 
+  test("writes the report's note under the table, and no empty line without one", () => {
+    const html = (note?: string): string =>
+      renderReportDocument(toReportDocument(DEMO, { rows: [], note }), {
+        stylesheet: "",
+      }).html;
+    expect(html("2 kayıt toplama girmedi.")).toMatch(
+      /<\/table>\s*<p>2 kayıt toplama girmedi\.<\/p>\s*<div class="hd-summary">/
+    );
+    expect(html()).toMatch(/<\/table>\s*<div class="hd-summary">/);
+  });
+
   test("is a doc-template template on the theme's classes, A4 landscape", () => {
     const template = reportTemplate();
     expect(template).toMatchObject({

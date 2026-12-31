@@ -6,6 +6,16 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-31
+
+### Added
+
+- `ReportDefinition.note`: a sentence under the report's table, of the filters' values and what it counts with `read`
+  ("Onay bekleyen 2 hakediş toplama girmedi."), or null for none. It comes with the first page (`ReportPage.note`,
+  `readReport`'s `note`) and stands under the table on screen, on paper and in the PDF, and in the last row of the Excel
+  and CSV file, also when no row matches. A layout of the report the user has changed prints it where it says
+  `{{note}}`.
+
 ## [1.9.1] - 2026-12-29
 
 ### Changed

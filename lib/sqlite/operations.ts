@@ -121,7 +121,7 @@ const viewOf = (definition: ReportDefinition): SourcelessReport => {
   };
   const { filters } = definition;
   return {
-    ...without(definition, "source"),
+    ...without(without(definition, "source"), "note"),
     ...(filters === undefined
       ? {}
       : {

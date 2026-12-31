@@ -164,7 +164,7 @@ const messageOf = (error: unknown): string =>
 /**
  * A report on one screen, in one card (TASARIM §6): the filter bar, then the rows with their
  * totals on app-kit's `VirtualTable` (keyset pages as the list scrolls), sortable headers, the grouping, a column
- * chooser, and the host's export (⌘E Excel, or CSV) and print (⌘P) with the current filters.
+ * chooser, the report's note under the table, and the host's export (⌘E Excel, or CSV) and print (⌘P) with the current filters.
  * A report the user may not see shows why; a required filter shows what to enter first.
  */
 const ReportView = ({
@@ -504,6 +504,7 @@ const ReportView = ({
                   ),
                 }
               : {})}
+            {...(pages.note === undefined ? {} : { footer: pages.note })}
           >
             <ReportTable
               label={fillText(texts.view.tableLabel, {

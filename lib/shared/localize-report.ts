@@ -1,4 +1,8 @@
-import type { ReportDefinition, ReportSource } from "../types/definition";
+import type {
+  ReportDefinition,
+  ReportNote,
+  ReportSource,
+} from "../types/definition";
 
 type Words = Readonly<Record<string, string>>;
 
@@ -35,9 +39,17 @@ const localizedSource = (source: ReportSource, words: Words): ReportSource => {
   };
 };
 
+/** The note with the marks of its sentence replaced. */
+const localizedNote =
+  (note: ReportNote, words: Words): ReportNote =>
+  (values, read) => {
+    const sentence = note(values, read);
+    return sentence === null ? null : wordsIn(sentence, words);
+  };
+
 /**
  * A definition with the program's words in it: `words` maps each mark a definition writes
- * (`"{object}"`) to the word this program says ("Araç"), in its titles, labels and choices and in
+ * (`"{object}"`) to the word this program says ("Araç"), in its titles, labels, choices and note and in
  * the labels its SQL writes. In SQL a mark stands inside a string literal only. The parameters
  * the source binds stay as they are.
  */
@@ -45,10 +57,11 @@ const localizeReport = <T extends ReportDefinition>(
   definition: T,
   words: Words
 ): T => {
-  const { source, ...rest } = definition;
+  const { source, note, ...rest } = definition;
   return {
-    ...(localized(rest, words) as Omit<T, "source">),
+    ...(localized(rest, words) as Omit<T, "source" | "note">),
     source: localizedSource(source, words),
+    ...(note === undefined ? {} : { note: localizedNote(note, words) }),
   } as T;
 };
 

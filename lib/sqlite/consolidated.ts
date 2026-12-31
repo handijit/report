@@ -160,6 +160,13 @@ const readConsolidatedReport = (
     total: totals.reduce((sum, each) => sum + each.total, 0),
     totals: combineTotals(totals, texts),
     companies: totals,
+    // Each company's sentence under its name: it speaks of that company's records alone.
+    note:
+      readings
+        .flatMap(({ company, reading }) =>
+          reading.note === null ? [] : [`${company.name}: ${reading.note}`]
+        )
+        .join(" ") || null,
     pages: function* pages() {
       for (const { company, reading } of readings)
         for (const page of reading.pages())

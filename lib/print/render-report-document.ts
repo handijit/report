@@ -20,7 +20,7 @@ const CELL =
  * The report's printed layout in the template language of `@handijitcom/doc-template`: the
  * company's letterhead with the report's title and filters (the title alone when there is no
  * company), the table with its head repeated on every page, the totals row after the last row
- * (in bold, once), the row count and the print time, and the company's footer. Every class is
+ * (in bold, once), the report's note, the row count and the print time, and the company's footer. Every class is
  * `@handijitcom/document-theme`'s; the report has no look of its own. A user may change an
  * installed copy like any other template.
  */
@@ -33,6 +33,7 @@ const REPORT_TEMPLATE_SOURCE = [
   `<tbody>{{#each rows as row}}<tr>{{#each row.cells as cell}}${CELL}{{/each}}</tr>{{/each}}</tbody>`,
   '{{#if foot}}<tbody><tr>{{#each foot.cells as cell}}<td{{#if cell.end}} class="num"{{/if}}>{{#each cell.lines as line}}<div><strong>{{line}}</strong></div>{{/each}}</td>{{/each}}</tr></tbody>{{/if}}',
   "</table>",
+  "{{#if note}}<p>{{note}}</p>{{/if}}",
   '<div class="hd-summary"><p>{{remark}} · {{printedAt}}</p></div>',
   "{{#if company}}{{> footer}}{{/if}}",
 ].join("\n");
@@ -76,6 +77,8 @@ type ReportPrintData = {
   readonly rows: readonly { readonly cells: readonly PrintCell[] }[];
   /** The totals row, or null when no column totals. */
   readonly foot: { readonly cells: readonly PrintFootCell[] } | null;
+  /** 1.10: the sentence under the table, or null. */
+  readonly note: string | null;
   readonly remark: string;
   readonly printedAt: string;
 };
@@ -106,6 +109,7 @@ const reportPrintData = (document: ReportDocument): ReportPrintData => {
               lines: cell.text.split("\n"),
             })),
           },
+    note: document.note,
     remark: document.remark,
     printedAt: document.printedAt,
   };

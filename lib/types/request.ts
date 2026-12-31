@@ -85,6 +85,8 @@ type ReportPage = {
   readonly total?: number;
   /** The totals; on the first page only. */
   readonly totals?: ReportTotals;
+  /** 1.10: the sentence under the table (`ReportDefinition.note`); on the first page only. */
+  readonly note?: string;
 };
 
 /** How far a report job has read (`createReportJobs`, `readReportJob`). */

@@ -34,6 +34,8 @@ type ReportRows = {
   readonly pages: () => Iterable<readonly ReportRow[]>;
   /** The totals over every row. */
   readonly totals?: ReportTotals;
+  /** 1.10: the sentence under the table (`readReport`'s `note`). */
+  readonly note?: string | null;
 };
 
 /** Options of `toReportTables`. */
@@ -237,7 +239,8 @@ const sheetName = (title: string, suffix: string): string =>
 
 /**
  * A report as the tables of a file (`exportTables` of `@handijitcom/data/sheet` writes them):
- * every row, read page by page, the user's columns, the totals last (a row per currency or unit). Numbers are real
+ * every row, read page by page, the user's columns, the totals after them (a row per
+ * currency or unit) and the note last. Numbers are real
  * numbers from the exact decimal text, never text. Excel gets as many sheets as the rows need,
  * each with its header ("Stok değeri (1)", "(2)" …), instead of dropping what one sheet cannot
  * hold; a CSV holds every row.
@@ -287,6 +290,12 @@ const toReportTables = (
       );
   if (rows.length > 0)
     rows.push(...totalsRows(columns, source.totals ?? {}, texts));
+  // An empty row before it: sorting the table in Excel leaves the sentence where it is.
+  if ((source.note ?? null) !== null)
+    rows.push(
+      columns.map(() => null),
+      columns.map((_, index) => (index === 0 ? (source.note as string) : null))
+    );
 
   const perSheet = maxSheetRows - 1;
   if (format === "csv" || rows.length <= perSheet)

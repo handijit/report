@@ -114,6 +114,31 @@ describe("the report operations", () => {
     ).toBe(3);
   });
 
+  test("a note does not cross to the page as a function; its sentence comes with the rows and the file", () => {
+    const reports = createReportOperations({
+      db: workshopDb(),
+      definitions: () => [{ ...CODES, note: () => "3 {object} sayılmadı." }],
+      groups: GROUPS,
+      isModuleOn: () => true,
+      today: () => "2026-11-15",
+      now: () => "2026-11-14T21:30:00.000Z",
+      words: () => ({ "{object}": "araç" }),
+    });
+    const { value } = tableOf(reports);
+    const id = "shop.r03";
+    expect(
+      value<{ definition: object }>("dashboard.report.get", { id }).definition
+    ).not.toHaveProperty("note");
+    expect(value<ReportPage>("dashboard.report.page", { id }).note).toBe(
+      "3 araç sayılmadı."
+    );
+    const output = reportOutput(reports);
+    expect(output.data(id, { name: "Han" }, {}).note).toBe("3 araç sayılmadı.");
+    expect(output.excel(id, {}).tables[0]?.rows.at(-1)?.[0]).toBe(
+      "3 araç sayılmadı."
+    );
+  });
+
   test("a module that is off has no reports: not listed, not opened, not read, not printed", () => {
     const reports = workshop({ isModuleOn: (module) => module !== "billing" });
     const { value, refusal } = tableOf(reports);

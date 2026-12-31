@@ -21,6 +21,8 @@ type ReportPages = {
   total: number | undefined;
   /** The totals, once the first page answered. */
   totals: ReportTotals | undefined;
+  /** The sentence under the table, once the first page answered; undefined for none. */
+  note: string | undefined;
   /** More rows follow. */
   hasMore: boolean;
   /** The first page is loading. */
@@ -40,6 +42,7 @@ type State = {
   next: ReportCursor | null;
   total: number | undefined;
   totals: ReportTotals | undefined;
+  note: string | undefined;
   isLoading: boolean;
   isLoadingMore: boolean;
   error: string | null;
@@ -50,6 +53,7 @@ const IDLE: State = {
   next: null,
   total: undefined,
   totals: undefined,
+  note: undefined,
   isLoading: false,
   isLoadingMore: false,
   error: null,
@@ -94,6 +98,7 @@ const useReportPages = (
           next: page.next,
           total: page.total,
           totals: page.totals,
+          note: page.note,
           isLoading: false,
           isLoadingMore: false,
           error: null,
@@ -145,6 +150,7 @@ const useReportPages = (
     rows: state.rows,
     total: state.total,
     totals: state.totals,
+    note: state.note,
     hasMore: state.next !== null,
     isLoading: state.isLoading,
     isLoadingMore: state.isLoadingMore,

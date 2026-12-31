@@ -129,6 +129,15 @@ const isOverflow = (error: unknown): boolean => {
 const all = (db: SqlConnection, statement: Statement): RawRow[] =>
   db.prepare(statement.sql).all(...statement.params) as RawRow[];
 
+/** The definition's sentence for the filters asked; null for none, and for an empty one. */
+const noteOf = (db: SqlConnection, plan: ReportPlan): string | null =>
+  plan.definition.note?.(
+    plan.sourceValues,
+    (sql, params = []) =>
+      all(db, { sql, params: [...params] })[0] as
+        Readonly<Record<string, ReportValue>> | undefined
+  ) || null;
+
 /**
  * A mixed column's totals, one per currency or unit. An amount without a currency can be said in
  * none: then there are no parts, and the total stays mixed.
@@ -370,8 +379,10 @@ const runReport = (
   if (plan.cursor !== null) return page;
   const read = page.next === null ? page.rows.length : null;
   const carried = totalled === null ? null : carriedTotals(plan, totalled);
+  const note = noteOf(db, plan);
   return {
     ...page,
+    ...(note === null ? {} : { note }),
     ...readTotals(db, plan, timeZone, texts, { read, carried }),
   };
 };
@@ -388,6 +399,8 @@ type ReportReading = {
   readonly total: number;
   /** The totals over every matching row. */
   readonly totals: ReportTotals;
+  /** 1.10: the sentence under the table (`ReportDefinition.note`), or null. */
+  readonly note: string | null;
   /** Every row, page by page, from the first to the last: nothing is cut. */
   readonly pages: () => Generator<readonly ReportRow[], void, undefined>;
 };
@@ -417,6 +430,7 @@ const readReport = (
   return {
     total,
     totals,
+    note: noteOf(db, plan),
     pages: function* pages() {
       let cursor: ReportPage["next"] = null;
       do {

@@ -24,6 +24,8 @@ type ReportDocumentInput = {
   total?: number;
   /** The totals over every matching row. */
   totals?: ReportTotals;
+  /** 1.10: the sentence under the table (`readReport`'s `note`). */
+  note?: string | null;
   /** The filters, the grouping and the host's choices, written under the title. */
   filters?: FilterState;
   /** The business at the head of the page: doc-template's letterhead (`data_company`'s fields). */
@@ -62,6 +64,8 @@ type ReportDocument = {
   readonly rows: readonly (readonly string[])[];
   /** The totals row, or null when no column totals. */
   readonly foot: readonly string[] | null;
+  /** 1.10: the report's sentence under the table, or null. */
+  readonly note: string | null;
   /** "1.250 satır", or the line saying how many of how many were printed. */
   readonly remark: string;
 };
@@ -127,6 +131,7 @@ const toReportDocument = (
           return index === 0 && text === "" ? texts.values.total : text;
         })
       : null,
+    note: input.note ?? null,
     remark:
       total > input.rows.length
         ? fillText(texts.print.capped, {

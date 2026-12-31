@@ -316,6 +316,8 @@ const defineReport = <Definition extends ReportDefinition>(
   if (!isText(definition.title)) fail(id, "a report needs a title");
   if (!isText(definition.source) && typeof definition.source !== "function")
     fail(id, "the source is a SELECT statement or a function that returns one");
+  if (definition.note !== undefined && typeof definition.note !== "function")
+    fail(id, "the note is a function that returns a sentence or null");
   checkName(id, "the row key", definition.rowKey);
   if (!Array.isArray(definition.columns) || definition.columns.length === 0)
     fail(id, "a report needs at least one column");

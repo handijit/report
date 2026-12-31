@@ -231,6 +231,18 @@ type ReportSource =
       readonly params?: readonly ReportParam[];
     });
 
+/** Reads the first row of a `SELECT` for a report's note, or undefined when there is none. */
+type ReportNoteRead = (
+  sql: string,
+  params?: readonly ReportParam[]
+) => Readonly<Record<string, string | number | null>> | undefined;
+
+/**
+ * 1.10: a sentence under the report's table, of the filters' values ("Onay bekleyen 2 hakediş
+ * toplama girmedi."), or null for none. What it counts it reads with `read`.
+ */
+type ReportNote = (values: FilterValues, read: ReportNoteRead) => string | null;
+
 /** A report: what it reads, how it filters, groups, sorts and totals. */
 type ReportDefinition = {
   /** The report's id, unique in a program (`"stok.stock-value"`). */
@@ -261,13 +273,15 @@ type ReportDefinition = {
   readonly defaultGrouping?: string;
   /** The sort the report opens with (default the row key, ascending). */
   readonly sort?: ReportSort;
+  /** 1.10: the sentence under the table, on screen, on paper and in the files; also with no rows. */
+  readonly note?: ReportNote;
 };
 
 /**
- * A definition without its SQL: all a screen needs. The data process keeps the source and hands
+ * A definition without its SQL: all a screen needs (its note comes with the first page). The data process keeps the source and hands
  * this to the page (`createReportOperations`).
  */
-type SourcelessReport = Omit<ReportDefinition, "source">;
+type SourcelessReport = Omit<ReportDefinition, "source" | "note">;
 
 export type {
   BooleanFilter,
@@ -285,6 +299,8 @@ export type {
   ReportDefinition,
   ReportFilter,
   ReportGrouping,
+  ReportNote,
+  ReportNoteRead,
   ReportParam,
   ReportSort,
   ReportSource,

@@ -70,6 +70,7 @@ const reportOutput = ({ read, texts }: ReportOutputSource): ReportOutput => ({
             rows: [...rows.pages()].flat(),
             total: rows.total,
             totals: rows.totals,
+            note: rows.note ?? null,
             filters,
             company,
             printedAt: at,

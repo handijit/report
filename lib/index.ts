@@ -114,6 +114,8 @@ export type {
   ReportDefinition,
   ReportFilter,
   ReportGrouping,
+  ReportNote,
+  ReportNoteRead,
   ReportParam,
   ReportSort,
   ReportSource,

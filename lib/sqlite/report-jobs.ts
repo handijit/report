@@ -130,6 +130,7 @@ const readReportJob = async (
     return {
       total: reading.total,
       totals: reading.totals,
+      note: reading.note,
       rows: pages.flat(),
       pages: function* replay() {
         yield* pages;
