@@ -179,6 +179,10 @@ describe("defineReport", () => {
         "only a scaled column has a scale",
       ],
       [
+        withColumn({ kind: "money", rounds: true }),
+        "only a price column rounds",
+      ],
+      [
         withColumn({ kind: "code", grouping: false }),
         "only an integer column has a grouping",
       ],

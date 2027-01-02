@@ -132,6 +132,8 @@ const checkColumn = (id: string, column: ReportColumn): void => {
     )
       fail(id, `${at}: decimals are 0 to 4 or { field }`);
   }
+  if (column.rounds !== undefined && column.kind !== "price")
+    fail(id, `${at}: only a price column rounds`);
   if (unit !== undefined) {
     if (column.kind !== "quantity")
       fail(id, `${at}: only a quantity column has a unit`);

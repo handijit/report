@@ -109,8 +109,15 @@ const cellKind = (column: ReportColumn): ColumnKind | undefined => {
     case "pct":
     case "ppm":
       return "percent";
-    case "quantity":
     case "price":
+      // Written as money is, over the whole value.
+      return column.rounds === true &&
+        (column.decimals ?? 2) === 2 &&
+        typeof column.currency !== "object" &&
+        minorUnitOf(column.currency ?? "TRY") === 2
+        ? "money"
+        : "number";
+    case "quantity":
     case "rate":
     case "scaled":
       return "number";

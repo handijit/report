@@ -6,6 +6,14 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.11.0] - 2027-01-02
+
+### Added
+
+- `rounds` on a `price` column: it is written with exactly its `decimals` (default 2) on screen and on paper, "885,18 TL"
+  of 885,1830. For a cost that was worked out. The value, the sorting and the number in Excel keep every digit; the Excel
+  cell is shown as money is.
+
 ## [1.10.0] - 2026-12-31
 
 ### Added

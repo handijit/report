@@ -464,6 +464,32 @@ describe("formatting", () => {
     ).toBe("₺57,7000");
   });
 
+  test("a price column that rounds writes its decimals and no more", () => {
+    const of = (v: number, more: Partial<ReportColumn> = {}) =>
+      cell({ kind: "price", currency: "TRY", rounds: true, ...more }, { v });
+    expect([
+      of(8_851_830),
+      of(62_876_756),
+      of(577_000),
+      of(50),
+      of(49),
+      of(-50),
+      of(-49),
+      of(12_345, { decimals: 3 }),
+      of(12_345, { decimals: 4 }),
+    ]).toEqual([
+      "885,18 TL",
+      "6.287,68 TL",
+      "57,70 TL",
+      "0,01 TL",
+      "0,00 TL",
+      "-0,01 TL",
+      "0,00 TL",
+      "1,235 TL",
+      "1,2345 TL",
+    ]);
+  });
+
   test("a total in its currency or unit, or mixed units in words", () => {
     expect([
       formatTotal(column({ kind: "money" }), undefined),

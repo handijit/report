@@ -153,6 +153,45 @@ describe("toReportTables", () => {
     ]);
   });
 
+  test("a price that rounds is a whole number shown as money", () => {
+    const price = { label: "Birim maliyet", kind: "price" } as const;
+    const [table] = toReportTables(
+      defineReport({
+        ...KINDS,
+        columns: [
+          { ...price, key: "a", rounds: true },
+          { ...price, key: "b", rounds: true, currency: "JPY" },
+          { ...price, key: "c", rounds: true, decimals: 3 },
+          { ...price, key: "d", rounds: true, currency: { field: "cur" } },
+          { key: "cur", label: "Para", kind: "text" },
+        ],
+      }),
+      rowsOf([
+        {
+          key: "1",
+          values: {
+            a: 8_851_830,
+            b: 8_851_830,
+            c: 8_851_830,
+            d: 8_851_830,
+            cur: "TRY",
+          },
+        },
+      ]),
+      { format: "xlsx" }
+    );
+    expect(table?.columns.map(({ kind }) => kind)).toEqual([
+      "money",
+      "number",
+      "number",
+      "number",
+      "text",
+    ]);
+    expect(table?.rows[0]?.slice(0, 4)).toEqual([
+      885.183, 885.183, 885.183, 885.183,
+    ]);
+  });
+
   test("the totals row last: a total as a number, a currency column naming its one currency", () => {
     const totals = {
       n: { value: 3, mixed: false },

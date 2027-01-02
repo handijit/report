@@ -76,6 +76,12 @@ const decimalsOf = (
     : 4;
 };
 
+/** A `Price4` at so many decimals, a half away from zero; never "-0". */
+const roundPrice = (value: number, decimals: number): number => {
+  const step = 10 ** (4 - decimals);
+  return Math.sign(value) * Math.round(Math.abs(value) / step) * step + 0;
+};
+
 /**
  * A cell as text, the way the screen and the printout show it: scaled integers through
  * `@handijitcom/app-kit`'s formatters at their scale (money in its currency, a quantity with its
@@ -116,11 +122,14 @@ const formatCell = (
       );
     case "price": {
       const currency = textSetting(column.currency, values);
-      if (typeof column.decimals !== "number")
+      if (typeof column.decimals !== "number" && column.rounds !== true)
         return format.formatPrice(asPrice4(value), currency);
-      const figure = format.formatScaled(value, 4, {
-        minDecimals: column.decimals,
-      });
+      const minDecimals = Number(column.decimals ?? 2);
+      const figure = format.formatScaled(
+        column.rounds === true ? roundPrice(value, minDecimals) : value,
+        4,
+        { minDecimals }
+      );
       // The currency is written where and as the program's own formatter writes it.
       return format
         .formatPrice(asPrice4(value), currency)

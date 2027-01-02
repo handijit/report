@@ -42,9 +42,15 @@ type ReportColumn = {
   /**
    * `quantity`: the decimals the unit shows (0–4), fixed or from a column; default 4. `price`: the
    * fewest decimals written (2–4; default 2), so with 4 every row of the column has the same; a
-   * digit is never dropped.
+   * digit is never dropped, unless the column `rounds`.
    */
   readonly decimals?: number | FieldRef;
+  /**
+   * `price`: written with exactly its `decimals`, rounded half up ("885,18 TL" of 885,1830): a cost
+   * that was worked out, not a price somebody wrote. The value itself, the sorting and the number in
+   * a spreadsheet keep every digit.
+   */
+  readonly rounds?: true;
   /** `quantity`: the unit symbol written after the number, fixed or from a column. */
   readonly unit?: string | FieldRef;
   /** `scaled`: the decimals the stored integer carries (0–20). */
